@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pruebas</string>
+    <string name="b_inicio">Login</string>
+    <string name="tv_usuario">User</string>
+    <string name="tv_contraseña">Password</string>
+    <string name="tit_menu">Menu</string>
+    <string name="men_partidos">Matches</string>
+    <string name="men_nuevo">New match</string>
+    <string name="men_plantilla">Crew</string>
+    <string name="men_config">Settings</string>
+    <string name="tit_nuevojugador">Add player</string>
+    <string name="b_guardar">Save</string>
+    <string name="b_cancelar">Cancel</string>
+    <string name="tv_nombre">- Name:</string>
+    <string name="tv_apellidos">- Surname:</string>
+    <string name="tv_posicion">- Position:</string>
+    <string name="tv_perfil">- Profile:</string>
+    <string name="tv_peso">- Weight:</string>
+    <string name="tv_altura">- Height:</string>
+    <string name="tv_nacimiento">- Birthdate:</string>
+    <string name="cb_diestro">Right-hand</string>
+    <string name="cb_zurdo">Left-hand</string>
+    <string name="tit_plantilla">Crew</string>
+    <string name="b_añadir">Add new player</string>
+    <string name="tit_config">Settings</string>
+    <string name="tv_borrar">Delete all records</string>
+    <string name="tv_idioma">Select language</string>
+    <string name="dialog_estasSeguro">¿Do you want  to delete all records?</string>
+    <string name="dialog_cancelar">Cancel</string>
+    <string name="dialog_aceptar">Confirm</string>
+    <string name="dialog_idioma">Choose language</string>
+</resources>

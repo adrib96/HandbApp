@@ -1,0 +1,55 @@
+<resources>
+    <string name="app_name" translatable="false">Mi equipo</string>
+
+
+    <string name="b_inicio">Iniciar sesión</string>
+    <string name="tv_usuario">Usuario</string>
+    <string name="tv_contraseña">Contraseña</string>
+
+
+    <string name="tit_menu">Menu</string>
+    <string name="men_partidos">Partidos</string>
+    <string name="men_nuevo">Nuevo Partido</string>
+    <string name="men_plantilla">Plantilla</string>
+    <string name="men_config">Configuracion</string>
+
+    <string name="tit_nuevojugador">Añadir Jugador</string>
+    <string name="b_guardar">Guardar</string>
+    <string name="b_cancelar">Cancelar</string>
+    <string name="tv_nombre">- Nombre:</string>
+    <string name="tv_apellidos">- Apellidos:</string>
+    <string name="tv_dorsal">- Dorsal:</string>
+    <string name="tv_posicion">- Posicion:</string>
+    <string name="tv_perfil">- Perfil:</string>
+    <string name="tv_peso">- Peso:</string>
+    <string name="tv_altura">- Altura:</string>
+    <string name="cb_diestro">Diestro</string>
+    <string name="cb_zurdo">Zurdo</string>
+
+
+    <string name="tit_plantilla">Plantilla</string>
+    <string name="b_añadir">Añadir nuevo jugador</string>
+
+
+    <string name="tit_config">Configuracion</string>
+    <string name="tv_borrar">Eliminar todos los registros</string>
+    <string name="tv_idioma">Seleccionar idioma</string>
+    <string name="dialog_estasSeguro">¿Desea eliminar todos los registros?</string>
+    <string name="dialog_cancelar">Cancelar</string>
+    <string name="dialog_aceptar">Aceptar</string>
+    <string name="dialog_idioma">Seleccione idioma</string>
+    <string name="tv_nacimiento">- Fecha de nacimiento:</string>
+
+
+    <string name="tit_partido">Partido</string>
+    <string name="tab_text_1">Resumen</string>
+    <string name="tab_text_2">Insercion</string>
+    <string name="tab_text_3">Datos</string>
+    <string name="action_settings">Settings</string>
+    <string name="section_format">Hello World from section: %1$d</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+
+</resources>

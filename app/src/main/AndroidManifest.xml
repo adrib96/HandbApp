@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.project.adrian.handbapp">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/logo"
+        android:label="HandbApp"
+        android:roundIcon="@drawable/logo"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:name="com.project.adrian.activity.Inicio"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.project.adrian.activity.MainActivity"
+            android:label="@string/tit_plantilla" />
+        <meta-data
+            android:name="preloaded_fonts"
+            android:resource="@array/preloaded_fonts" />
+
+        <activity
+            android:name="com.project.adrian.activity.NuevoJugador"
+            android:label="@string/tit_nuevojugador" />
+        <activity
+            android:name="com.project.adrian.activity.DatosJugador"
+            android:label="Informacion del Jugador" />
+        <activity
+            android:name="com.project.adrian.activity.Configuracion"
+            android:label="@string/tit_config" />
+        <activity
+            android:name="com.project.adrian.activity.Activity_Partido"
+            android:configChanges="orientation|screenSize"
+            android:label="@string/tit_partido"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity
+            android:name="com.project.adrian.activity.Rival_partido"
+            android:label="@string/tit_partido"/>
+        <activity
+            android:name="com.project.adrian.activity.Menu"
+            android:label="Menu">
+        </activity>
+
+    </application>
+
+</manifest>
