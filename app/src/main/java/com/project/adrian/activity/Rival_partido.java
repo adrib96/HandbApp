@@ -21,7 +21,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
-public class Rival_partido extends AppCompatActivity {
+public class Rival_partido extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

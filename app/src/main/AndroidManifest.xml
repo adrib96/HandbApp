@@ -23,20 +23,24 @@
         </activity>
         <activity
             android:name="com.project.adrian.activity.MainActivity"
-            android:label="@string/tit_plantilla" />
+            android:label="@string/tit_plantilla"
+            android:theme="@style/AppTheme.NoActionBar" />
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
 
         <activity
             android:name="com.project.adrian.activity.NuevoJugador"
-            android:label="@string/tit_nuevojugador" />
+            android:label="@string/tit_nuevojugador"
+            android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name="com.project.adrian.activity.DatosJugador"
-            android:label="Informacion del Jugador" />
+            android:label="Informacion del Jugador"
+            android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name="com.project.adrian.activity.Configuracion"
-            android:label="@string/tit_config" />
+            android:label="@string/tit_config"
+            android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name="com.project.adrian.activity.Activity_Partido"
             android:configChanges="orientation|screenSize"
@@ -44,10 +48,12 @@
             android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name="com.project.adrian.activity.Rival_partido"
-            android:label="@string/tit_partido"/>
+            android:label="@string/tit_partido"
+            android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name="com.project.adrian.activity.Menu"
-            android:label="Menu">
+            android:label="Menu"
+            android:theme="@style/AppTheme.NoActionBar">
         </activity>
 
     </application>

@@ -12,7 +12,7 @@ import com.project.adrian.handbapp.R;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 
-public class DatosJugador extends AppCompatActivity {
+public class DatosJugador extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
