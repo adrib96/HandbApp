@@ -39,5 +39,7 @@
     <string name="dialog_aceptar">Aceptar</string>
     <string name="dialog_idioma">Seleccione idioma</string>
 
+    <string name="tit_partido">Partido</string>
+
 
 </resources>

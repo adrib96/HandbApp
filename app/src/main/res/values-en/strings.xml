@@ -30,4 +30,6 @@
     <string name="dialog_cancelar">Cancel</string>
     <string name="dialog_aceptar">Confirm</string>
     <string name="dialog_idioma">Choose language</string>
+
+    <string name="tit_partido">Match</string>
 </resources>

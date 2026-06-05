@@ -17,7 +17,7 @@ import com.project.adrian.handbapp.R;
 import java.io.ObjectOutputStream;
 import java.util.Locale;
 
-public class Configuracion extends AppCompatActivity {
+public class Configuracion extends BaseActivity {
 
     private static Locale locale;
     private static Configuration config = new Configuration();

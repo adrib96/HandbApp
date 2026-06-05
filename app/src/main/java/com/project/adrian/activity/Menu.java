@@ -9,7 +9,7 @@ import android.widget.Toast;
 
 import com.project.adrian.handbapp.R;
 
-public class Menu extends AppCompatActivity {
+public class Menu extends BaseActivity {
 
 
 

@@ -23,7 +23,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
-public class NuevoJugador extends AppCompatActivity {
+public class NuevoJugador extends BaseActivity {
 
 
     @Override

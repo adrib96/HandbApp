@@ -7,7 +7,7 @@ import android.os.Bundle;
 
 import com.project.adrian.handbapp.R;
 
-public class Inicio extends AppCompatActivity {
+public class Inicio extends BaseActivity {
     private static int SPLASH_TIME=3500;
     @Override
     protected void onCreate(Bundle savedInstanceState) {

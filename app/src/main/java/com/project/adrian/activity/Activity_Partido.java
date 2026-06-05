@@ -1,8 +1,18 @@
 package com.project.adrian.activity;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.os.Vibrator;
+import android.view.ContextMenu;
+import android.view.Window;
+import android.view.WindowManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.google.android.material.tabs.TabLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -18,6 +28,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Chronometer;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.TextView;
 
 
@@ -33,7 +44,7 @@ import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Activity_Partido extends AppCompatActivity implements Serializable,Comunicador {
+public class Activity_Partido extends BaseActivity implements Serializable,Comunicador {
     FragmentMarcador fragmentMarcador=new FragmentMarcador();
     FragmentDatos fragmentDatos=new FragmentDatos();
     FragmentResumen fragmentResumen=new FragmentResumen();
@@ -50,7 +61,7 @@ public class Activity_Partido extends AppCompatActivity implements Serializable,
     LinearLayout layCrono;
     Chronometer crono;
     long tiempo=0;
-    long MAXTIME=180000;//milisegundos, cantidad en segundos*1000
+    long MAXTIME=1800000;// 30 minutos en milisegundos (30 * 60 * 1000)
     boolean limiteAlcanzado=false;
     ArrayList<Partido> arr=new ArrayList<>();
     Partido p;
@@ -133,24 +144,35 @@ public class Activity_Partido extends AppCompatActivity implements Serializable,
         crono.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (limiteAlcanzado == true) {
-                    v.cancel();
-                } else {
-                    if (parado == true) {
-
-                        crono.setBase(SystemClock.elapsedRealtime() - tiempo);
-                        crono.start();
-
-                        parado = false;
-                    } else {
-                        crono.stop();
-                        tiempo = SystemClock.elapsedRealtime() - crono.getBase();
-
-                        parado = true;
+                if (parado == true) {
+                    if (limiteAlcanzado == true) {
+                        limiteAlcanzado = false;
+                        v.cancel();
+                        // Si hemos llegado a los 30 min, subimos el límite a los 60 min
+                        if (tiempo >= 1800000 && tiempo < 3600000) {
+                            MAXTIME = 3600000;
+                        }
                     }
+                    crono.setBase(SystemClock.elapsedRealtime() - tiempo);
+                    crono.start();
+
+                    parado = false;
+                } else {
+                    crono.stop();
+                    tiempo = SystemClock.elapsedRealtime() - crono.getBase();
+
+                    parado = true;
                 }
             }
         });
+        crono.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                mostrarDialogoAjusteTiempo();
+                return true;
+            }
+        });
+
         crono.setOnChronometerTickListener(new Chronometer.OnChronometerTickListener() {
             @Override
             public void onChronometerTick(Chronometer chronometer) {
@@ -173,6 +195,87 @@ public class Activity_Partido extends AppCompatActivity implements Serializable,
 
 
     }
+
+    private void mostrarDialogoAjusteTiempo() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        LayoutInflater inflater = getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_ajuste_tiempo, null);
+        
+        final NumberPicker npMinutos = dialogView.findViewById(R.id.np_minutos);
+        final NumberPicker npSegundos = dialogView.findViewById(R.id.np_segundos);
+
+        // Configurar rangos
+        npMinutos.setMinValue(0);
+        npMinutos.setMaxValue(60);
+        npSegundos.setMinValue(0);
+        npSegundos.setMaxValue(59);
+
+        // Establecer valores actuales
+        long tiempoActualMilis = parado ? tiempo : (SystemClock.elapsedRealtime() - crono.getBase());
+        int minActuales = (int) (tiempoActualMilis / 1000) / 60;
+        int segActuales = (int) (tiempoActualMilis / 1000) % 60;
+
+        // Limitar a un máximo de 60:00 por si acaso
+        if (minActuales >= 60) {
+            minActuales = 60;
+            segActuales = 0;
+            npSegundos.setMaxValue(0);
+        }
+
+        npMinutos.setValue(minActuales);
+        npSegundos.setValue(segActuales);
+
+        // Listener para bloquear segundos si se selecciona el minuto 60
+        npMinutos.setOnValueChangedListener(new NumberPicker.OnValueChangeListener() {
+            @Override
+            public void onValueChange(NumberPicker picker, int oldVal, int newVal) {
+                if (newVal == 60) {
+                    npSegundos.setValue(0);
+                    npSegundos.setMaxValue(0);
+                } else {
+                    if (npSegundos.getMaxValue() == 0) {
+                        npSegundos.setMaxValue(59);
+                    }
+                }
+            }
+        });
+
+        builder.setView(dialogView)
+                .setTitle("Establecer tiempo")
+                .setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int id) {
+                        int minutos = npMinutos.getValue();
+                        int segundos = npSegundos.getValue();
+
+                        long totalMilis = (minutos * 60L + segundos) * 1000L;
+
+                        crono.stop();
+                        crono.setBase(SystemClock.elapsedRealtime() - totalMilis);
+                        tiempo = totalMilis;
+                        parado = true;
+                        
+                        // Ajustar el límite según el tiempo introducido
+                        if (totalMilis < 1800000) {
+                            MAXTIME = 1800000; // Primera parte
+                        } else {
+                            MAXTIME = 3600000; // Segunda parte
+                        }
+
+                        limiteAlcanzado = totalMilis >= MAXTIME;
+                        
+                        // Actualizar la variable tiempoActual con el nuevo tiempo formateado
+                        tiempoActual = String.format("%02d:%02d", minutos, segundos);
+                        
+                        if (!limiteAlcanzado) {
+                            ((Vibrator) getSystemService(VIBRATOR_SERVICE)).cancel();
+                        }
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
     @Override
     public void golLocal(){
 
