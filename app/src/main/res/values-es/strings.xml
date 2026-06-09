@@ -18,6 +18,7 @@
     <string name="b_cancelar">Cancelar</string>
     <string name="tv_nombre">- Nombre:</string>
     <string name="tv_apellidos">- Apellidos:</string>
+    <string name="tv_dorsal">- Dorsal:</string>
     <string name="tv_posicion">- Posicion:</string>
     <string name="tv_perfil">- Perfil:</string>
     <string name="tv_peso">- Peso:</string>
@@ -40,6 +41,7 @@
     <string name="dialog_idioma">Seleccione idioma</string>
 
     <string name="tit_partido">Partido</string>
+    <string name="error_dorsal_existente">Este dorsal ya existe</string>
 
 
 </resources>

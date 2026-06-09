@@ -6,43 +6,45 @@ import android.util.Log;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.project.adrian.database.AppDatabase;
 import com.project.adrian.entities.Jugador;
 import com.project.adrian.handbapp.R;
 
-import java.io.ObjectInputStream;
-import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class DatosJugador extends BaseActivity {
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private AppDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_datos);
+        setupToolbar(R.id.toolbar, true);
 
-        int posicion=getIntent().getIntExtra("jugador",0);
+        db = AppDatabase.getDatabase(this);
+        final String jugadorDorsal = getIntent().getStringExtra("jugador_dorsal");
 
-
-        final ArrayList<Jugador> arr=new ArrayList<Jugador>();
-        try
-        {
-            ObjectInputStream ois =
-                    new ObjectInputStream(
-                            openFileInput("prueba_int.dat"));
-
-            while (true) {
-                Jugador j = (Jugador) ois.readObject();
-                arr.add(j);
-            }
-
-
+        if (jugadorDorsal != null) {
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final Jugador j = db.jugadorDao().getByDorsal(jugadorDorsal);
+                    if (j != null) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                mostrarDatos(j);
+                            }
+                        });
+                    }
+                }
+            });
         }
-        catch (Exception ex)
-        {
-            Log.e("Ficheros", "Error al leer fichero desde memoria interna");
-        }
+    }
 
-        Jugador j=arr.get(posicion);
-
+    private void mostrarDatos(Jugador j) {
         TextView tv2_nombre=(TextView)findViewById(R.id.tv2_nombre);
         TextView tv2_posicion=(TextView)findViewById(R.id.tv2_posicion);
         TextView tv2_perfil=(TextView)findViewById(R.id.tv2_perfil);
@@ -60,8 +62,5 @@ public class DatosJugador extends BaseActivity {
         }else{
             camiseta.setImageResource(R.drawable.camiseta);
         }
-
-
-
     }
 }

@@ -17,6 +17,7 @@ public class Menu extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_menu);
+        setupToolbar(R.id.toolbar, false);
 
         LinearLayout lplantilla=(LinearLayout) findViewById(R.id.l_plantilla);
         lplantilla.setOnClickListener(new View.OnClickListener() {

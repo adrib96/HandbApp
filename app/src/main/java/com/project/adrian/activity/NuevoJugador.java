@@ -16,27 +16,34 @@ import android.widget.Spinner;
 import android.widget.Toast;
 
 import com.project.adrian.activity.MainActivity;
+import com.project.adrian.database.AppDatabase;
 import com.project.adrian.entities.Jugador;
 import com.project.adrian.handbapp.R;
 
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class NuevoJugador extends BaseActivity {
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private AppDatabase db;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_nuevo_jugador);
+        setupToolbar(R.id.toolbar, true);
+        
+        db = AppDatabase.getDatabase(this);
+        
         Button cancelar=(Button)findViewById(R.id.b_cancelar);
         cancelar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i=new Intent(getApplicationContext(),MainActivity.class);
                 finish();
-                startActivity(i);
             }
         });
 
@@ -51,26 +58,6 @@ public class NuevoJugador extends BaseActivity {
         String[] letra = {"", "Central", "Lateral", "Extremo", "Pivote", "Portero"};
         posicion.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, letra));
 
-    //Lectura
-        final ArrayList<Jugador> arr = new ArrayList<Jugador>();
-        try {
-            ObjectInputStream ois =
-                    new ObjectInputStream(
-                            openFileInput("prueba_int.dat"));
-
-            while (true) {
-                Jugador j2 = (Jugador) ois.readObject();
-                arr.add(j2);
-            }
-
-
-        } catch (Exception ex) {
-            Log.e("Ficheros", "Error al leer fichero desde memoria interna");
-        }
-
-
-        //
-
     //Escritura
         Button guardar = (Button) findViewById(R.id.b_guardar);
         guardar.setOnClickListener(new View.OnClickListener() {
@@ -80,28 +67,31 @@ public class NuevoJugador extends BaseActivity {
                 if (comprobar() == true) {
                     RadioButton rb = (RadioButton)findViewById(rg.getCheckedRadioButtonId());
 
-                    Jugador j = new Jugador(nombre.getText() + " " + apellidos.getText(), posicion.getSelectedItem().toString(), rb.getText().toString(),dorsal.getText().toString());
+                    final Jugador j = new Jugador(nombre.getText() + " " + apellidos.getText(), posicion.getSelectedItem().toString(), rb.getText().toString(),dorsal.getText().toString());
 
-                    try {
-
-                        ObjectOutputStream oos =
-                                new ObjectOutputStream(
-                                        openFileOutput("prueba_int.dat", Context.MODE_PRIVATE));
-
-                        arr.add(j);
-                        for (int i = 0; i < arr.size(); i++) {
-
-
-                            oos.writeObject(arr.get(i));
+                    executor.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            Jugador existente = db.jugadorDao().getByDorsal(j.getDorsal());
+                            if (existente != null) {
+                                runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        Toast.makeText(getApplicationContext(), R.string.error_dorsal_existente, Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                            } else {
+                                db.jugadorDao().insert(j);
+                                runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        Toast.makeText(getApplicationContext(), "Jugador añadido", Toast.LENGTH_LONG).show();
+                                        finish();
+                                    }
+                                });
+                            }
                         }
-                        oos.close();
-                    } catch (Exception ex) {
-                        Log.e("Ficheros", "Error al escribir fichero a memoria interna");
-                    }
-                    Toast.makeText(getApplicationContext(), "Jugador añadido", Toast.LENGTH_LONG).show();
-                    Intent i = new Intent(getApplicationContext(), MainActivity.class);
-                    finish();
-                    startActivity(i);
+                    });
                 }else{
                       Toast.makeText(getApplicationContext(), "Rellene todos los campos correctamente", Toast.LENGTH_LONG).show();
                 }
@@ -146,18 +136,7 @@ public class NuevoJugador extends BaseActivity {
         }
     }
     @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event)
-    {
-        if ((keyCode == KeyEvent.KEYCODE_BACK))
-        {
-            Intent i=new Intent(getApplicationContext(),MainActivity.class);
-            finish();
-            startActivity(i);
-            return true;
-
-        }
-
-        return super.onKeyDown(keyCode, event);
+    public void onBackPressed() {
+        super.onBackPressed();
     }
-
 }

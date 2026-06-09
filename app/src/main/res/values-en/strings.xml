@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pruebas</string>
+    <string name="app_name">My team</string>
     <string name="b_inicio">Login</string>
     <string name="tv_usuario">User</string>
     <string name="tv_contraseña">Password</string>
@@ -14,6 +14,7 @@
     <string name="b_cancelar">Cancel</string>
     <string name="tv_nombre">- Name:</string>
     <string name="tv_apellidos">- Surname:</string>
+    <string name="tv_dorsal">- Number:</string>
     <string name="tv_posicion">- Position:</string>
     <string name="tv_perfil">- Profile:</string>
     <string name="tv_peso">- Weight:</string>
@@ -32,4 +33,5 @@
     <string name="dialog_idioma">Choose language</string>
 
     <string name="tit_partido">Match</string>
+    <string name="error_dorsal_existente">The number already exists</string>
 </resources>

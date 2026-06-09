@@ -11,8 +11,7 @@ import android.widget.EditText;
 import android.widget.RadioButton;
 import android.widget.Toast;
 
-import com.project.adrian.activity.Activity_Partido;
-import com.project.adrian.activity.Menu;
+import com.project.adrian.database.AppDatabase;
 import com.project.adrian.entities.Jugador;
 import com.project.adrian.entities.Partido;
 import com.project.adrian.handbapp.R;
@@ -20,51 +19,24 @@ import com.project.adrian.handbapp.R;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Rival_partido extends BaseActivity {
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private AppDatabase db;
+    private final ArrayList<Jugador> arrJugadores = new ArrayList<>();
+    private final ArrayList<Partido> arrPartidos = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-
-        final ArrayList<Partido> arr2=new ArrayList<Partido>();
-        final ArrayList<Jugador> arr=new ArrayList<Jugador>();
-
-        try
-        {
-            ObjectInputStream ois=new ObjectInputStream(openFileInput("partidos.dat"));
-
-            while (true) {
-                Partido p = (Partido) ois.readObject();
-                arr2.add(p);
-            }
-
-
-        }
-        catch (Exception ex)
-        {
-            Log.e("Ficheros", "Error al leer fichero desde memoria interna");
-        }
-
-        try
-        {
-            ObjectInputStream ois=new ObjectInputStream(openFileInput("prueba_int.dat"));
-
-            while (true) {
-                Jugador j = (Jugador) ois.readObject();
-                arr.add(j);
-            }
-
-
-        }
-        catch (Exception ex)
-        {
-            Log.e("Ficheros", "Error al leer fichero desde memoria interna");
-        }
-
-
-
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rival_partido);
+        setupToolbar(R.id.toolbar, true);
+        
+        db = AppDatabase.getDatabase(this);
+        cargarDatos();
 
         Button aceptar=(Button)findViewById(R.id.bt_aceptar);
         Button cancelar=(Button)findViewById(R.id.bt_cancelar);
@@ -74,9 +46,7 @@ public class Rival_partido extends BaseActivity {
         cancelar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i=new Intent(getApplicationContext(),Menu.class);
                 finish();
-                startActivity(i);
             }
         });
         aceptar.setOnClickListener(new View.OnClickListener() {
@@ -92,29 +62,27 @@ public class Rival_partido extends BaseActivity {
                             p2.setEquipoLocal(false);
                         }
                         ArrayList<Jugador>convocados=new ArrayList<>();
-                        for(int j=0;j<arr.size();j++){
-                            if(arr.get(j).getPosicion().equalsIgnoreCase("portero")){
-                                convocados.add(arr.get(j));
+                        for(int j=0;j<arrJugadores.size();j++){
+                            if(arrJugadores.get(j).getPosicion().equalsIgnoreCase("portero")){
+                                convocados.add(arrJugadores.get(j));
                             }
                         }
-                        for(int k=0;k<arr.size();k++){
-                            if(!arr.get(k).getPosicion().equalsIgnoreCase("portero")){
-                                convocados.add(arr.get(k));
+                        for(int k=0;k<arrJugadores.size();k++){
+                            if(!arrJugadores.get(k).getPosicion().equalsIgnoreCase("portero")){
+                                convocados.add(arrJugadores.get(k));
                             }
 
                         }
                         p2.equipo=convocados;
-                        System.out.print(p2.equipo.size());
                         p2.setNombreRival(rival.getText().toString());
-                        System.out.print(arr.size());
 
 
                         try
                         {
                             ObjectOutputStream oos=new ObjectOutputStream(openFileOutput("partidos.dat", Context.MODE_PRIVATE));
 
-                            for (int i = 0; i < arr2.size(); i++) {
-                                oos.writeObject(arr2.get(i));
+                            for (int i = 0; i < arrPartidos.size(); i++) {
+                                oos.writeObject(arrPartidos.get(i));
                             }
                             oos.writeObject(p2);
                             oos.close();
@@ -123,7 +91,7 @@ public class Rival_partido extends BaseActivity {
                         }
                         catch (Exception ex)
                         {
-                            Log.e("Ficheros", "Error al leer fichero desde memoria interna");
+                            Log.e("Ficheros", "Error al escribir fichero a memoria interna");
                         }
 
 
@@ -136,6 +104,30 @@ public class Rival_partido extends BaseActivity {
                     Toast.makeText(getApplicationContext(), "POR FAVOR RELLENA TODOS LOS CAMPOS", Toast.LENGTH_SHORT).show();
                 }
 
+            }
+        });
+    }
+
+    private void cargarDatos() {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                // Cargar jugadores de Room
+                List<Jugador> jugadores = db.jugadorDao().getAll();
+                arrJugadores.clear();
+                arrJugadores.addAll(jugadores);
+
+                // Cargar partidos de fichero (por ahora)
+                try {
+                    ObjectInputStream ois = new ObjectInputStream(openFileInput("partidos.dat"));
+                    arrPartidos.clear();
+                    while (true) {
+                        Partido p = (Partido) ois.readObject();
+                        arrPartidos.add(p);
+                    }
+                } catch (Exception ex) {
+                    Log.e("Ficheros", "Error al leer fichero de partidos");
+                }
             }
         });
     }

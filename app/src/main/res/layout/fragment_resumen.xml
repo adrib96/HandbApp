@@ -4,12 +4,13 @@
     android:id="@+id/list_resumen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context="com.project.adrian.fragments.FragmentInsercion">
-
-    <!-- TODO: Update blank fragment layout -->
 
     <ListView
         android:id="@+id/lv_acciones"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:divider="@null"
+        android:dividerHeight="0dp"/>
 </LinearLayout>

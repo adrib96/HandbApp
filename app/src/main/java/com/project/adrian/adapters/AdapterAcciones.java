@@ -8,20 +8,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.project.adrian.entities.Accion;
-
 import com.project.adrian.handbapp.R;
 
 import java.util.List;
 
 public class AdapterAcciones extends ArrayAdapter<Accion> {
-
-
-    TextView tv_cartel1,tv_cartel2;
-    ImageView icono;
-
 
     public AdapterAcciones(@NonNull Context context, int resource, @NonNull Accion[] objects) {
         super(context, resource, objects);
@@ -34,91 +29,105 @@ public class AdapterAcciones extends ArrayAdapter<Accion> {
     @NonNull
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-        Accion a=getItem(position);
-        View v;
-        v= LayoutInflater.from(getContext()).inflate(R.layout.list_accion,parent,false);
+        Accion a = getItem(position);
+        View v = LayoutInflater.from(getContext()).inflate(R.layout.list_accion, parent, false);
 
-        tv_cartel2=(TextView)v.findViewById(R.id.tv_cartel2);
+        TextView tvSeparador = v.findViewById(R.id.tv_separador);
+        LinearLayout layoutLocal = v.findViewById(R.id.layout_local);
+        LinearLayout layoutVisitante = v.findViewById(R.id.layout_visitante);
+        TextView tvMinuto = v.findViewById(R.id.tv_minuto);
 
-        tv_cartel1=(TextView)v.findViewById(R.id.tv_cartel1);
+        TextView tvLocalNombre = v.findViewById(R.id.tv_local_nombre);
+        ImageView ivLocalIcono = v.findViewById(R.id.iv_local_icono);
 
-        icono=(ImageView)v.findViewById(R.id.icono);
+        ImageView ivVisitanteIcono = v.findViewById(R.id.iv_visitante_icono);
+        TextView tvVisitanteNombre = v.findViewById(R.id.tv_visitante_nombre);
 
-        if(a.getCodigo()==1) {
-
-            if(a.isLocal()){
-                icono.setImageResource(R.drawable.gol_local);
-                tv_cartel1.setText(a.getJugador().getNombre());
-                tv_cartel2.setText(a.getMinuto());
-            }else{
-                icono.setImageResource(R.drawable.gol_visitante);
-                tv_cartel1.setText(a.getMinuto());
-                tv_cartel2.setText(a.getJugador().getNombre());
-            }
-        }if(a.getCodigo()==2){
-            icono.setImageResource(R.drawable.amarilla);
-            if(a.isLocal()){
-                tv_cartel1.setText(a.getJugador().getNombre());
-                tv_cartel2.setText(a.getMinuto());
-            }else{
-                tv_cartel1.setText(a.getMinuto());
-                tv_cartel2.setText(a.getJugador().getNombre());
-            }
-        }if(a.getCodigo()==3){
-            icono.setImageResource(R.drawable.dosmin);
-            if(a.isLocal()){
-                tv_cartel1.setText(a.getJugador().getNombre());
-                tv_cartel2.setText(a.getMinuto());
-            }else{
-                tv_cartel1.setText(a.getMinuto());
-                tv_cartel2.setText(a.getJugador().getNombre());
-            }
-        }if(a.getCodigo()==4){
-            icono.setImageResource(R.drawable.roja);
-            if(a.isLocal()){
-                tv_cartel1.setText(a.getJugador().getNombre());
-                tv_cartel2.setText(a.getMinuto());
-            }else{
-                tv_cartel1.setText(a.getMinuto());
-                tv_cartel2.setText(a.getJugador().getNombre());
-            }
-        }if(a.getCodigo()==5){
-            icono.setImageResource(R.drawable.azul);
-            if(a.isLocal()){
-                tv_cartel1.setText(a.getJugador().getNombre());
-                tv_cartel2.setText(a.getMinuto());
-            }else{
-                tv_cartel1.setText(a.getMinuto());
-                tv_cartel2.setText(a.getJugador().getNombre());
-            }
-        }if(a.getCodigo()==6){
-            if(a.isLocal()){
-                icono.setImageResource(R.drawable.gol_visitante);
-                tv_cartel1.setText(a.getMinuto());
-                tv_cartel2.setText("Rival");
-            }else{
-                icono.setImageResource(R.drawable.gol_local);
-                tv_cartel1.setText("Rival");
-                tv_cartel2.setText(a.getMinuto());
-            }
-
+        String min = a.getMinuto();
+        if (min == null || min.isEmpty()) {
+            min = "00:00";
         }
+        tvMinuto.setText(min);
+
+        // Separadores de Parte
+        tvSeparador.setVisibility(View.GONE);
+        if (position == 0) {
+            tvSeparador.setVisibility(View.VISIBLE);
+            tvSeparador.setText("1ª Parte");
+        } else {
+            Accion anterior = getItem(position - 1);
+            if (!isSegundaParte(anterior.getMinuto()) && isSegundaParte(a.getMinuto())) {
+                tvSeparador.setVisibility(View.VISIBLE);
+                tvSeparador.setText("2ª Parte");
+            }
+        }
+
+        // Default: hide both
+        layoutLocal.setVisibility(View.GONE);
+        layoutVisitante.setVisibility(View.GONE);
+
+        // Determine which side to show
+        boolean showOnLocalSide = a.isLocal();
+        if (a.getCodigo() == 6) {
+            showOnLocalSide = !a.isLocal();
+        }
+
+        if (showOnLocalSide) {
+            layoutLocal.setVisibility(View.VISIBLE);
+            setupAction(a, tvLocalNombre, ivLocalIcono);
+        } else {
+            layoutVisitante.setVisibility(View.VISIBLE);
+            setupAction(a, tvVisitanteNombre, ivVisitanteIcono);
+        }
+
         return v;
     }
+
+    private boolean isSegundaParte(String minuto) {
+        if (minuto == null || minuto.isEmpty()) return false;
+        try {
+            String[] parts = minuto.split(":");
+            int mins = Integer.parseInt(parts[0]);
+            // Consideramos segunda parte a partir del minuto 30
+            return mins >= 30;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void setupAction(Accion a, TextView tvNombre, ImageView ivIcono) {
+        String nombre = (a.getCodigo() == 6) ? "Rival" : (a.getJugador() != null ? a.getJugador().getNombre() : "");
+        tvNombre.setText(nombre);
+
+        switch (a.getCodigo()) {
+            case 1:
+                ivIcono.setImageResource(a.isLocal() ? R.drawable.gol_local : R.drawable.gol_visitante);
+                break;
+            case 2:
+                ivIcono.setImageResource(R.drawable.amarilla);
+                break;
+            case 3:
+                ivIcono.setImageResource(R.drawable.dosmin);
+                break;
+            case 4:
+                ivIcono.setImageResource(R.drawable.roja);
+                break;
+            case 5:
+                ivIcono.setImageResource(R.drawable.azul);
+                break;
+            case 6:
+                ivIcono.setImageResource(a.isLocal() ? R.drawable.gol_visitante : R.drawable.gol_local);
+                break;
+        }
+    }
+
     @Override
     public int getViewTypeCount() {
-        if(getCount() > 0){
-            return getCount();
-        }else{
-            return super.getViewTypeCount();
-        }
-
+        return 1;
     }
 
     @Override
     public int getItemViewType(int position) {
-
         return 0;
     }
-
 }

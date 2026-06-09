@@ -1,12 +1,17 @@
 package com.project.adrian.entities;
 
 
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 import java.io.Serializable;
 
-
+@Entity(tableName = "jugadores")
 public class Jugador implements Serializable{
-    public String nombre;
+    @PrimaryKey
+    @NonNull
     public String dorsal;
+    public String nombre;
     public String posicion;
     public String perfil;
     public int amarilla;
@@ -39,6 +44,9 @@ public class Jugador implements Serializable{
 
 
 
+
+    public Jugador() {
+    }
 
     public Jugador(String n,String p,String per,String d){
         nombre=n;

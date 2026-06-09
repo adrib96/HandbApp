@@ -12,20 +12,28 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
 
+import com.project.adrian.database.AppDatabase;
 import com.project.adrian.handbapp.R;
 
 import java.io.ObjectOutputStream;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Configuracion extends BaseActivity {
 
     private static Locale locale;
     private static Configuration config = new Configuration();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private AppDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_configuracion);
+        setupToolbar(R.id.toolbar, true);
+
+        db = AppDatabase.getDatabase(this);
 
         LinearLayout lb=(LinearLayout)findViewById(R.id.l_borrar);
         LinearLayout li=(LinearLayout)findViewById(R.id.l_idioma);
@@ -40,18 +48,13 @@ public class Configuracion extends BaseActivity {
                         .setPositiveButton(R.string.dialog_aceptar, new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface dialog, int id) {
 
-                                try {
-
-                                    ObjectOutputStream oos =
-                                            new ObjectOutputStream(
-                                                    openFileOutput("prueba_int.dat", Context.MODE_PRIVATE));
-                                    oos.close();
-
-
-
-                                } catch (Exception ex) {
-                                    Log.e("Ficheros", "Error al escribir fichero a memoria interna");
-                                }
+                                executor.execute(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        db.jugadorDao().deleteAll();
+                                        // Aquí también se borraban los partidos, pero por ahora solo jugadores
+                                    }
+                                });
 
                             }
                         })
@@ -123,15 +126,8 @@ public class Configuracion extends BaseActivity {
 
 
     }
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if ((keyCode == KeyEvent.KEYCODE_BACK)) {
-            Intent i = new Intent(getApplicationContext(), Menu.class);
-            finish();
-            startActivity(i);
-            return true;
-
-        }
-
-        return super.onKeyDown(keyCode, event);
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
     }
 }

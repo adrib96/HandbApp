@@ -13,60 +13,43 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 
 import com.project.adrian.adapters.MyArrayAdapter;
+import com.project.adrian.database.AppDatabase;
 import com.project.adrian.entities.Jugador;
 import com.project.adrian.handbapp.R;
 
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BaseActivity{
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private MyArrayAdapter maa;
+    private final ArrayList<Jugador> jugadoresList = new ArrayList<>();
+    private AppDatabase db;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        final ArrayList<Jugador> arr=new ArrayList<Jugador>();
-        try
-        {
-            ObjectInputStream ois=new ObjectInputStream(openFileInput("prueba_int.dat"));
-
-            while (true) {
-                Jugador j = (Jugador) ois.readObject();
-                arr.add(j);
-            }
-
-
-        }
-        catch (Exception ex)
-        {
-            Log.e("Ficheros", "Error al leer fichero desde memoria interna");
-        }
-
-
-        MyArrayAdapter maa=new MyArrayAdapter(this,0,arr);
+        setupToolbar(R.id.toolbar, true);
+        
+        db = AppDatabase.getDatabase(this);
+        maa = new MyArrayAdapter(this, 0, jugadoresList);
 
         ListView l=(ListView)findViewById(R.id.list_jugadores);
         l.setAdapter(maa);
 
-
-
-
-
-
-
-
-
         l.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int position, long id) {
-                int seleccionado =position;
-                Intent intent=new Intent(getApplicationContext(),DatosJugador.class);
-                intent.putExtra("jugador",seleccionado);
+                Jugador seleccionado = jugadoresList.get(position);
+                Intent intent = new Intent(getApplicationContext(), DatosJugador.class);
+                intent.putExtra("jugador_dorsal", seleccionado.getDorsal());
                 startActivity(intent);
-
-
             }
         });
         l.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
@@ -82,28 +65,19 @@ public class MainActivity extends BaseActivity{
                 builder.setItems(items, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
-
-                                arr.remove(posicion);
-                                try {
-
-                                    ObjectOutputStream oos =
-                                            new ObjectOutputStream(
-                                                    openFileOutput("prueba_int.dat", Context.MODE_PRIVATE));
-
-                                    for (int i = 0; i < arr.size(); i++) {
-
-
-                                        oos.writeObject(arr.get(i));
+                                final Jugador aEliminar = jugadoresList.get(posicion);
+                                executor.execute(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        db.jugadorDao().delete(aEliminar);
+                                        runOnUiThread(new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                cargarJugadores();
+                                            }
+                                        });
                                     }
-                                    oos.close();
-                                } catch (Exception ex) {
-                                    Log.e("Ficheros", "Error al escribir fichero a memoria interna");
-                                }
-                                Intent i=new Intent(getApplicationContext(),MainActivity.class);
-                                finish();
-                                startActivity(i);
-
-
+                                });
                             }
                         });
 
@@ -128,16 +102,31 @@ public class MainActivity extends BaseActivity{
             @Override
             public void onClick(View view) {
                 Intent i = new Intent(getApplicationContext(),NuevoJugador.class);
-                finish();
                 startActivity(i);
-
             }
         });
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarJugadores();
+    }
 
-
-
-
-
+    private void cargarJugadores() {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                final List<Jugador> jugadores = db.jugadorDao().getAll();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        jugadoresList.clear();
+                        jugadoresList.addAll(jugadores);
+                        maa.notifyDataSetChanged();
+                    }
+                });
+            }
+        });
     }
 }

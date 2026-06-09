@@ -56,7 +56,7 @@ public class Activity_Partido extends BaseActivity implements Serializable,Comun
 
 
 
-    String tiempoActual="";
+    String tiempoActual = "00:00";
     boolean parado=true;
     LinearLayout layCrono;
     Chronometer crono;
@@ -77,15 +77,16 @@ public class Activity_Partido extends BaseActivity implements Serializable,Comun
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_partido);
+        setupToolbar(R.id.toolbar, true);
 
 
         Activity_Partido ap=this;
-        TextView tv_nomlocal=(TextView)findViewById(R.id.tv_nomLocal);
-        TextView tv_nomvisitante=(TextView)findViewById(R.id.tv_nomVisitante);
-        TextView tv_resulLocal=(TextView)findViewById(R.id.tv_resulLocal);
-        TextView tv_resulVisitante=(TextView)findViewById(R.id.tv_resulVisitante);
+        tv_nomlocal = (TextView) findViewById(R.id.tv_nomLocal);
+        tv_nomvisitante = (TextView) findViewById(R.id.tv_nomVisitante);
+        tv_resulLocal = (TextView) findViewById(R.id.tv_resulLocal);
+        tv_resulVisitante = (TextView) findViewById(R.id.tv_resulVisitante);
         Partido p2;
-        Partido ultimo=null;
+        Partido ultimo = null;
         try {
             ObjectInputStream ois =
                     new ObjectInputStream(
@@ -94,21 +95,22 @@ public class Activity_Partido extends BaseActivity implements Serializable,Comun
             while (true) {
                 p2 = (Partido) ois.readObject();
                 arr.add(p2);
-
             }
 
         } catch (Exception ex) {
             Log.e("Ficheros", "Error al leer fichero desde memoria interna");
         }
-        p=arr.get(arr.size()-1);
 
+        if (!arr.isEmpty()) {
+            p = arr.get(arr.size() - 1);
 
-        if(p.equipoLocal==true){
-            tv_nomlocal.setText("Tu Equipo");
-            tv_nomvisitante.setText(p.nombreRival);
-        }else{
-            tv_nomlocal.setText(p.nombreRival);
-            tv_nomvisitante.setText("Tu Equipo");
+            if (p.equipoLocal) {
+                if (tv_nomlocal != null) tv_nomlocal.setText("Tu Equipo");
+                if (tv_nomvisitante != null) tv_nomvisitante.setText(p.nombreRival);
+            } else {
+                if (tv_nomlocal != null) tv_nomlocal.setText(p.nombreRival);
+                if (tv_nomvisitante != null) tv_nomvisitante.setText("Tu Equipo");
+            }
         }
 
 
