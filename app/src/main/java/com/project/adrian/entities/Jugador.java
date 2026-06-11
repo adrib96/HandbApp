@@ -17,7 +17,6 @@ public class Jugador implements Serializable{
     public int amarilla;
     public int dosmin;
     public int roja;
-    public int azul;
     //
     int lanzamientos;
     int paradas;
@@ -110,14 +109,6 @@ public class Jugador implements Serializable{
 
     public void setRoja(int roja) {
         this.roja = roja;
-    }
-
-    public int getAzul() {
-        return azul;
-    }
-
-    public void setAzul(int azul) {
-        this.azul = azul;
     }
 
     public int getLanzamientos() {

@@ -12,6 +12,7 @@ import android.widget.RadioButton;
 import android.widget.Toast;
 
 import com.project.adrian.database.AppDatabase;
+import com.project.adrian.entities.EstadisticaJugador;
 import com.project.adrian.entities.Jugador;
 import com.project.adrian.entities.Partido;
 import com.project.adrian.handbapp.R;
@@ -77,27 +78,31 @@ public class Rival_partido extends BaseActivity {
                         p2.setNombreRival(rival.getText().toString());
 
 
-                        try
-                        {
-                            ObjectOutputStream oos=new ObjectOutputStream(openFileOutput("partidos.dat", Context.MODE_PRIVATE));
+                        final Partido finalP = p2;
+                        executor.execute(new Runnable() {
+                            @Override
+                            public void run() {
+                                // Insertar partido y obtener su ID
+                                long partidoId = db.partidoDao().insert(finalP);
+                                
+                                // Crear estadísticas iniciales para cada convocado
+                                for (Jugador jug : convocados) {
+                                    boolean esPortero = jug.getPosicion().equalsIgnoreCase("portero");
+                                    EstadisticaJugador stats = new EstadisticaJugador((int)partidoId, jug.getDorsal(), esPortero);
+                                    db.estadisticaDao().insert(stats);
+                                }
 
-                            for (int i = 0; i < arrPartidos.size(); i++) {
-                                oos.writeObject(arrPartidos.get(i));
+                                runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        Intent i = new Intent(getApplicationContext(), Activity_Partido.class);
+                                        i.putExtra("partido_id", (int)partidoId);
+                                        finish();
+                                        startActivity(i);
+                                    }
+                                });
                             }
-                            oos.writeObject(p2);
-                            oos.close();
-
-
-                        }
-                        catch (Exception ex)
-                        {
-                            Log.e("Ficheros", "Error al escribir fichero a memoria interna");
-                        }
-
-
-                        Intent i =new Intent(getApplicationContext(),Activity_Partido.class);
-                        finish();
-                        startActivity(i);
+                        });
 
                     }
                 }else{

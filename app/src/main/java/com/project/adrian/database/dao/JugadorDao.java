@@ -16,6 +16,9 @@ public interface JugadorDao {
     @Query("SELECT * FROM jugadores WHERE dorsal = :dorsal")
     Jugador getByDorsal(String dorsal);
 
+    @Query("SELECT * FROM jugadores WHERE dorsal IN (SELECT jugadorDorsal FROM estadisticas_jugadores WHERE partidoId = :partidoId)")
+    List<Jugador> getJugadoresByPartido(int partidoId);
+
     @Insert
     void insert(Jugador jugador);
 

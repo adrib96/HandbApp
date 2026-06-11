@@ -23,28 +23,30 @@ public class FragmentDatos extends Fragment implements Serializable{
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        rootView=inflater.inflate(R.layout.fragment_datos, container, false);
-
-        Partido p=(Partido) getArguments().getSerializable("partido");
-
-        equipo=p.equipo;
-
-        final AdapterDatos maa=new AdapterDatos(getActivity(),0,equipo);////
-        list = (ListView)rootView.findViewById(R.id.lv_datos);
-        list.setAdapter(maa);
-
+        rootView = inflater.inflate(R.layout.fragment_datos, container, false);
         return rootView;
-
     }
-    public void actualizaDatos(){
-        Partido p=(Partido) getArguments().getSerializable("partido");
 
-        equipo=p.equipo;
+    @Override
+    public void onActivityCreated(Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+        actualizaDatos();
+    }
 
-        final AdapterDatos maa=new AdapterDatos(getActivity(),0,equipo);////
-        list = (ListView)rootView.findViewById(R.id.lv_datos);
-        list.setAdapter(maa);
+    public void actualizaDatos() {
+        com.project.adrian.activity.Activity_Partido activity = (com.project.adrian.activity.Activity_Partido) getActivity();
+        if (activity == null || activity.p == null) return;
+
+        equipo = activity.p.getEquipo();
+
+        if (rootView != null) {
+            final AdapterDatos maa = new AdapterDatos(activity, 0, equipo);
+            list = (ListView) rootView.findViewById(R.id.lv_datos);
+            if (list != null) {
+                list.setAdapter(maa);
+                maa.notifyDataSetChanged();
+            }
+        }
     }
 
 

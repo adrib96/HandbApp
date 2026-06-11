@@ -49,72 +49,118 @@ public class FragmentInsercion extends Fragment implements Serializable{
     Activity_Partido activity;
     boolean primera=true;
 
+    private com.project.adrian.database.AppDatabase db;
+    private final java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-
-        comunicacion=(Comunicador)getActivity();
-        fragmentDatos=(FragmentDatos) getArguments().getSerializable("fragmentDatos");
-        fragmentResumen=(FragmentResumen) getArguments().getSerializable("fragmentResumen");
-        activity=(Activity_Partido) getArguments().getSerializable("activity");
         super.onCreate(savedInstanceState);
-        pp=(Partido) getArguments().getSerializable("partido");
-        Bundle data = new Bundle();
-        data.putSerializable("partido",p);
+        comunicacion=(Comunicador)getActivity();
+        if (getArguments() != null) {
+            pp=(Partido) getArguments().getSerializable("partido");
+        }
+        db = com.project.adrian.database.AppDatabase.getDatabase(getContext());
+    }
 
+    private void actualizarEstadistica(final String dorsal, final int codigo) {
+        if (activity == null) return;
+        final int partidoId = activity.partidoId;
+        if (partidoId == -1) return;
+
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                com.project.adrian.entities.EstadisticaJugador stats = db.estadisticaDao().getStatsByJugador(partidoId, dorsal);
+                if (stats != null) {
+                    switch (codigo) {
+                        case 0: // GOL
+                            stats.goles++;
+                            stats.lanzamientos++;
+                            break;
+                        case 1: // PARADA (RIVAL) o PARADA propia si es portero
+                            if (stats.esPortero) stats.paradas++;
+                            stats.lanzamientos++;
+                            break;
+                        case 2: // FUERA
+                            stats.fuera++;
+                            stats.lanzamientos++;
+                            break;
+                        case 3: // RECU
+                            stats.recuperaciones++;
+                            break;
+                        case 4: // BLOCAJE
+                            stats.bloqueos++;
+                            break;
+                        case 5: // ATAQUE PROVOCADO
+                            stats.ataque_provocado++;
+                            break;
+                        case 6: // PASOS
+                            stats.pasos++;
+                            break;
+                        case 7: // PISANDO
+                            stats.pisando++;
+                            break;
+                        case 8: // PERDIDA
+                            stats.perdidas++;
+                            break;
+                        case 9: // ATAQUE CAUSADO
+                            stats.ataque_causado++;
+                            break;
+                        case 10: // AMARILLA
+                            stats.amarilla++;
+                            break;
+                        case 11: // 2MIN
+                            stats.dosMin++;
+                            break;
+                        case 12: // ROJA
+                            stats.roja++;
+                            break;
+                        case 14: // GOL CONTRA (PORTERO)
+                            stats.golContra++;
+                            break;
+                        case 15: // PARADA CONTRA (PORTERO)
+                            stats.paradaContra++;
+                            break;
+                        case 16: // GOL PENAL (PORTERO)
+                            stats.golPenal++;
+                            break;
+                        case 17: // PARADA PENAL (PORTERO)
+                            stats.paradaPenal++;
+                            break;
+                    }
+                    db.estadisticaDao().update(stats);
+                }
+            }
+        });
     }
 
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
-        try {
-            ObjectInputStream ois =
-                    new ObjectInputStream(
-                            getActivity().openFileInput("partidos.dat"));
-
-            while (true) {
-                p = (Partido) ois.readObject();
-                arr.add(p);
-
-            }
-
-        } catch (Exception ex) {
-            Log.e("Ficheros", "Error al leer fichero desde memoria interna");
-        }
-        p=arr.get(arr.size()-1);
-
+        // Ya no leemos de ficheros .dat, usamos los datos pasados por la Activity
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-
-
-
-        View view =  inflater.inflate(R.layout.fragment_insercion, container, false);
-
-        return view;
-
+        return inflater.inflate(R.layout.fragment_insercion, container, false);
     }
+
     @Override
     public void onActivityCreated(Bundle state) {
         super.onActivityCreated(state);
 
-        if(primera==true) {
-            Bundle data = new Bundle();
-            Partido fake = new Partido();
-            data.putSerializable("partido", fake);
-            fragmentResumen.setArguments(data);
-        }
-        primera=false;
+        activity = (Activity_Partido) getActivity();
+        if (activity == null) return;
+        
+        p = activity.p;
+        fragmentDatos = activity.fragmentDatos;
+        fragmentResumen = activity.fragmentResumen;
 
-        Bundle data = new Bundle();
-        data.putSerializable("partido",p);
-        fragmentDatos.setArguments(data);
+        if (p == null) return; // Si aún no hay partido cargado, salimos
 
-
-        ArrayList<Jugador> equipo=p.equipo;
-        final AdapterListJugadores maa=new AdapterListJugadores(getActivity(),0,equipo);////
-        list = (ListView)getView().findViewById(R.id.lv_jugadores);
+        ArrayList<Jugador> equipo = p.equipo;
+        final AdapterListJugadores maa = new AdapterListJugadores(getActivity(), 0, equipo);
+        list = (ListView) getView().findViewById(R.id.lv_jugadores);
         list.setAdapter(maa);
 
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -167,8 +213,6 @@ public class FragmentInsercion extends Fragment implements Serializable{
 
         Bundle data = new Bundle();
 
-        FragmentInsercion fragment=this;
-        data.putSerializable("fragment",fragment);
         data.putInt("jugador",jugador);
         DialogAcciones da=new DialogAcciones();
 
@@ -180,8 +224,6 @@ public class FragmentInsercion extends Fragment implements Serializable{
 
         Bundle data = new Bundle();
 
-        FragmentInsercion fragment=this;
-        data.putSerializable("fragment",fragment);
         data.putInt("jugador",jugador);
         DialogAccionesPortero da=new DialogAccionesPortero();
 
@@ -190,494 +232,157 @@ public class FragmentInsercion extends Fragment implements Serializable{
 
     }
     public void recibirDialog(int resultado,int jugador){
-        ArrayList<Jugador> aux=new ArrayList<>();
-        ArrayList<Accion>aux2=new ArrayList<>();
-        Accion a;
-        Jugador jc= p.equipo.get(jugador);
+        Jugador jc = p.equipo.get(jugador);
+        actualizarEstadistica(jc.getDorsal(), resultado);
+
         switch (resultado){
-            case 0:
-                if (p.isEquipoLocal()==true) {
+            case 0: // GOL
+                if (p.isEquipoLocal()) {
                     comunicacion.golLocal();
-                }else{
+                } else {
                     comunicacion.golVisitante();
                 }
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setGoles(jc.getGoles()+1);
-                jc.setLanzamientos(jc.getLanzamientos()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                //
-                //ACCIONES
-                a=new Accion(jc,activity.obtenTiempo(),1,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
-
-                //
-
+                jc.setGoles(jc.getGoles() + 1);
+                jc.setLanzamientos(jc.getLanzamientos() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 1, p.isEquipoLocal()));
                 break;
-            case 1:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-
-                p.equipo.clear();
-                jc.setParadas(jc.getParadas()+1);
-                jc.setLanzamientos(jc.getLanzamientos()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-
+            case 1: // PARADA RIVAL /lanzamiento fallado
+                jc.setParadas(jc.getParadas() + 1); // En jugador de campo suele ser "lanzamiento fallado"
+                jc.setLanzamientos(jc.getLanzamientos() + 1);
                 break;
-            case 2:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setFuera(jc.getFuera()+1);
-                jc.setLanzamientos(jc.getLanzamientos()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-            break;
-            case 3:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setRecuperacion(jc.getRecuperacion()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 2: // FUERA
+                jc.setFuera(jc.getFuera() + 1);
+                jc.setLanzamientos(jc.getLanzamientos() + 1);
                 break;
-            case 4:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setBlocaje(jc.getBlocaje()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-            break;
-            case 5:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setAtaque_provocado(jc.getAtaque_provocado()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 3: // RECUPERACION
+                jc.setRecuperacion(jc.getRecuperacion() + 1);
                 break;
-            case 6:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setPasos(jc.getPasos()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-            break;
-            case 7:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setPisando(jc.getPisando()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 4: // BLOCAJE
+                jc.setBlocaje(jc.getBlocaje() + 1);
                 break;
-            case 8:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setPerdida(jc.getPerdida()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-            break;
-            case 9:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setAtaque_causado(jc.getAtaque_causado()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 5: // ATAQUE PROVOCADO
+                jc.setAtaque_provocado(jc.getAtaque_provocado() + 1);
                 break;
-            case 10:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setAmarilla(jc.getAmarilla()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),2,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
-            break;
-            case 11:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setDosmin(jc.getDosmin()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),3,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
+            case 6: // PASOS
+                jc.setPasos(jc.getPasos() + 1);
                 break;
-
-            case 12:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setRoja(jc.getRoja()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),4,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
-            break;
-            case 13:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setAzul(jc.getAzul()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),5,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
+            case 7: // PISANDO
+                jc.setPisando(jc.getPisando() + 1);
+                break;
+            case 8: // PERDIDA
+                jc.setPerdida(jc.getPerdida() + 1);
+                break;
+            case 9: // ATAQUE CAUSADO
+                jc.setAtaque_causado(jc.getAtaque_causado() + 1);
+                break;
+            case 10: // AMARILLA
+                jc.setAmarilla(jc.getAmarilla() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 2, p.isEquipoLocal()));
+                break;
+            case 11: // 2MIN
+                jc.setDosmin(jc.getDosmin() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 3, p.isEquipoLocal()));
+                break;
+            case 12: // ROJA
+                jc.setRoja(jc.getRoja() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 4, p.isEquipoLocal()));
                 break;
         }
-        Bundle data = new Bundle();
-        data.putSerializable("partido",p);
-        fragmentResumen.setArguments(data);
-        fragmentDatos.setArguments(data);
-        fragmentDatos.actualizaDatos();
+        actualizarUI();
     }
     public void recibirDialogPortero(int resultado,int jugador){
-        ArrayList<Jugador> aux=new ArrayList<Jugador>();
-        Accion a;
-        ArrayList<Accion>aux2=new ArrayList<Accion>();
-        Jugador jc= p.equipo.get(jugador);
+        Jugador jc = p.equipo.get(jugador);
+        
+        // Mapeo de resultados de portero a códigos de estadística
+        int codigoEst = resultado;
+        if (resultado == 0) codigoEst = 14; // GOL RECIBIDO (se trata como gol contra)
+        else if (resultado == 4) codigoEst = 8; // Perdida
+        else if (resultado == 5) codigoEst = 10; // Amarilla
+        else if (resultado == 6) codigoEst = 11; // 2min
+        else if (resultado == 7) codigoEst = 12; // Roja
+        else if (resultado == 9) codigoEst = 14; // GOL CONTRA
+        else if (resultado == 10) codigoEst = 15; // PARADA CONTRA
+        else if (resultado == 11) codigoEst = 16; // GOL PENAL
+        else if (resultado == 12) codigoEst = 17; // PARADA PENAL
+        
+        actualizarEstadistica(jc.getDorsal(), codigoEst);
+
         switch (resultado){
-            case 0:
-                if (p.isEquipoLocal()==true) {
+            case 0: // GOL RECIBIDO (Gol del rival)
+                if (p.isEquipoLocal()) {
                     comunicacion.golVisitante();
-                }else{
+                } else {
                     comunicacion.golLocal();
                 }
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setGoles(jc.getGoles()+1);
-                jc.setLanzamientos(jc.getLanzamientos()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                //ACCIONES
-                a=new Accion(jc,activity.obtenTiempo(),6,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
-                //
-
+                jc.setGolContra(jc.getGolContra() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 6, p.isEquipoLocal()));
                 break;
-            case 1:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setParadas(jc.getParadas()+1);
-                jc.setLanzamientos(jc.getLanzamientos()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-
+            case 1: // PARADA
+                jc.setParadas(jc.getParadas() + 1);
+                jc.setLanzamientos(jc.getLanzamientos() + 1);
                 break;
-            case 2:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setFuera(jc.getFuera()+1);
-                jc.setLanzamientos(jc.getLanzamientos()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 2: // FUERA
+                jc.setFuera(jc.getFuera() + 1);
+                jc.setLanzamientos(jc.getLanzamientos() + 1);
                 break;
-            case 3:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setRecuperacion(jc.getRecuperacion()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 3: // RECUPERACION
+                jc.setRecuperacion(jc.getRecuperacion() + 1);
                 break;
-            case 4:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setPerdida(jc.getPerdida()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 4: // PERDIDA
+                jc.setPerdida(jc.getPerdida() + 1);
                 break;
-            case 5:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setAmarilla(jc.getAmarilla()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),2,p.isEquipoLocal());
-
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
+            case 5: // AMARILLA
+                jc.setAmarilla(jc.getAmarilla() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 2, p.isEquipoLocal()));
                 break;
-            case 6:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setDosmin(jc.getDosmin()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),3,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
+            case 6: // 2MIN
+                jc.setDosmin(jc.getDosmin() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 3, p.isEquipoLocal()));
                 break;
-            case 7:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setRoja(jc.getRoja()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),4,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
+            case 7: // ROJA
+                jc.setRoja(jc.getRoja() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 4, p.isEquipoLocal()));
                 break;
-            case 8:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setAzul(jc.getAzul()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),5,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
-                break;
-            case 9:
-                if (p.isEquipoLocal()==true) {
+            case 9: // GOL CONTRA
+                if (p.isEquipoLocal()) {
                     comunicacion.golVisitante();
-                }else{
+                } else {
                     comunicacion.golLocal();
                 }
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setGolContra(jc.getGolContra()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),6,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
+                jc.setGolContra(jc.getGolContra() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 6, p.isEquipoLocal()));
                 break;
-            case 10:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setParadaContra(jc.getParadaContra()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 10: // PARADA CONTRA
+                jc.setParadaContra(jc.getParadaContra() + 1);
                 break;
-            case 11:
-                if (p.isEquipoLocal()==true) {
+            case 11: // GOL PENAL
+                if (p.isEquipoLocal()) {
                     comunicacion.golVisitante();
-                }else{
+                } else {
                     comunicacion.golLocal();
                 }
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setGolPenal(jc.getGolPenal()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
-                a=new Accion(jc,activity.obtenTiempo(),6,p.isEquipoLocal());
-                aux2=p.acciones;
-                aux2.add(a);
-                p.acciones=aux2;
+                jc.setGolPenal(jc.getGolPenal() + 1);
+                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 6, p.isEquipoLocal()));
                 break;
-            case 12:
-                for(int i=0;i<p.equipo.size();i++){
-                    aux.add(p.equipo.get(i));
-                }
-                p.equipo.clear();
-                jc.setParadaPenal(jc.getParadaPenal()+1);
-                for(int i=0;i<jugador;i++){
-                    p.equipo.add(aux.get(i));
-                }
-                p.equipo.add(jc);
-                for(int i=jugador+1;i<aux.size();i++){
-                    p.equipo.add(aux.get(i));
-                }
+            case 12: // PARADA PENAL
+                jc.setParadaPenal(jc.getParadaPenal() + 1);
                 break;
         }
-        Bundle data = new Bundle();
-        data.putSerializable("partido",p);
-        fragmentResumen.setArguments(data);
-        fragmentDatos.setArguments(data);
-        fragmentDatos.actualizaDatos();
+        actualizarUI();
+    }
+
+    private void actualizarUI() {
+        if (activity == null) activity = (Activity_Partido) getActivity();
+        if (activity == null) return;
+        
+        FragmentDatos fd = activity.getFragmentDatos();
+        if (fd != null) {
+            fd.actualizaDatos();
+        }
+        
+        FragmentResumen fr = activity.getFragmentResumen();
+        if (fr != null) {
+            fr.actualizaResumen();
+        }
     }
 }

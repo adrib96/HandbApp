@@ -18,12 +18,18 @@ import java.util.List;
 
 public class AdapterAcciones extends ArrayAdapter<Accion> {
 
+    private String nombreRival = "Rival";
+
     public AdapterAcciones(@NonNull Context context, int resource, @NonNull Accion[] objects) {
         super(context, resource, objects);
     }
 
     public AdapterAcciones(@NonNull Context context, int resource, @NonNull List<Accion> objects) {
         super(context, resource, objects);
+    }
+
+    public void setNombreRival(String nombreRival) {
+        this.nombreRival = nombreRival;
     }
 
     @NonNull
@@ -88,15 +94,21 @@ public class AdapterAcciones extends ArrayAdapter<Accion> {
         try {
             String[] parts = minuto.split(":");
             int mins = Integer.parseInt(parts[0]);
-            // Consideramos segunda parte a partir del minuto 30
-            return mins >= 30;
+            int secs = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+            
+            // Segunda parte es estrictamente DESPUÉS de 30:00
+            // 30:00 sigue siendo primera parte (fin del periodo)
+            if (mins > 30) return true;
+            if (mins == 30 && secs > 0) return true;
+            
+            return false;
         } catch (Exception e) {
             return false;
         }
     }
 
     private void setupAction(Accion a, TextView tvNombre, ImageView ivIcono) {
-        String nombre = (a.getCodigo() == 6) ? "Rival" : (a.getJugador() != null ? a.getJugador().getNombre() : "");
+        String nombre = (a.getCodigo() == 6) ? nombreRival : (a.getJugador() != null ? a.getJugador().getNombre() : "");
         tvNombre.setText(nombre);
 
         switch (a.getCodigo()) {
@@ -111,9 +123,6 @@ public class AdapterAcciones extends ArrayAdapter<Accion> {
                 break;
             case 4:
                 ivIcono.setImageResource(R.drawable.roja);
-                break;
-            case 5:
-                ivIcono.setImageResource(R.drawable.azul);
                 break;
             case 6:
                 ivIcono.setImageResource(a.isLocal() ? R.drawable.gol_visitante : R.drawable.gol_local);

@@ -18,7 +18,7 @@ import java.util.Locale;
 public class AdapterDatos extends ArrayAdapter<Jugador> {
 
 
-    TextView es_nombre,es_goles,es_total,es_porcentaje,es_perdidas,es_pasos,es_pisando,es_ataque,es_ataqueposi,es_blocaje,es_recuperacion,es_amarilla,es_dosmin;
+    TextView es_nombre,es_goles,es_total,es_porcentaje,es_perdidas,es_pasos,es_pisando,es_ataque,es_ataqueposi,es_blocaje,es_recuperacion,es_amarilla,es_roja,es_dosmin;
 
 
     public AdapterDatos(@NonNull Context context, int resource, @NonNull Jugador[] objects) {
@@ -35,6 +35,13 @@ public class AdapterDatos extends ArrayAdapter<Jugador> {
         Jugador j=getItem(position);
         View v;
         v= LayoutInflater.from(getContext()).inflate(R.layout.list_datos,parent,false);
+
+        // Colores de fondo alternos para mejor lectura
+        if (position % 2 == 1) {
+            v.setBackgroundColor(0xFFF9F9F9); // Gris muy claro
+        } else {
+            v.setBackgroundColor(0xFFFFFFFF); // Blanco
+        }
 
         es_nombre=(TextView)v.findViewById(R.id.es_nombre) ;
         es_nombre.setText(j.getNombre());
@@ -79,6 +86,9 @@ public class AdapterDatos extends ArrayAdapter<Jugador> {
 
         es_amarilla=(TextView)v.findViewById(R.id.es_amarilla);
         es_amarilla.setText(String.valueOf(j.getAmarilla()));
+
+        es_roja=(TextView)v.findViewById(R.id.es_roja);
+        es_roja.setText(String.valueOf(j.getRoja()));
 
         es_dosmin=(TextView)v.findViewById(R.id.es_dosmin);
         es_dosmin.setText(String.valueOf(j.getDosmin()));

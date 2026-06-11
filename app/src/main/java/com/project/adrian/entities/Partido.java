@@ -1,16 +1,22 @@
 package com.project.adrian.entities;
 
-import com.project.adrian.entities.Accion;
-import com.project.adrian.entities.Jugador;
-
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Partido implements Serializable{
+@Entity(tableName = "partidos")
+public class Partido implements Serializable {
 
-    public ArrayList<Jugador> equipo=new ArrayList<Jugador>();
+    @PrimaryKey(autoGenerate = true)
+    public int id;
 
-    public ArrayList<Accion> acciones=new ArrayList<Accion>();
+    @Ignore
+    public ArrayList<Jugador> equipo = new ArrayList<Jugador>();
+
+    @Ignore
+    public ArrayList<Accion> acciones = new ArrayList<Accion>();
 
     public boolean equipoLocal;
 
@@ -20,8 +26,10 @@ public class Partido implements Serializable{
 
     public int marcadorVisitante;
 
-    public Partido(){
+    public long fecha;
 
+    public Partido() {
+        this.fecha = System.currentTimeMillis();
     }
 
     public ArrayList<Jugador> getEquipo() {

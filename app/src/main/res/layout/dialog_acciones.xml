@@ -377,7 +377,7 @@
                     android:id="@+id/lay_roja"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.23"
+                    android:layout_weight="0.33"
                     android:orientation="vertical"
                     android:padding="7dp">
 
@@ -394,30 +394,6 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:text="Roja" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/lay_azul"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.23"
-                    android:orientation="vertical"
-                    android:padding="7dp">
-
-                    <ImageView
-                        android:id="@+id/imageView12"
-                        android:layout_width="75dp"
-                        android:layout_height="75dp"
-                        android:layout_gravity="center"
-                        app:srcCompat="@drawable/azul" />
-
-                    <TextView
-                        android:id="@+id/textView12"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="Azul" />
 
                 </LinearLayout>
             </LinearLayout>

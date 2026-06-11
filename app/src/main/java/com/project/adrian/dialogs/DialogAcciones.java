@@ -37,14 +37,15 @@ public class DialogAcciones extends DialogFragment {
         View view = inflater.inflate(R.layout.dialog_acciones, null);
 
         final int jugador=getArguments().getInt("jugador");
-        final FragmentInsercion fragment=(FragmentInsercion) getArguments().getSerializable("fragment");
+        final com.project.adrian.activity.Activity_Partido activity = (com.project.adrian.activity.Activity_Partido) getActivity();
+        final FragmentInsercion fragment = activity.fragmentInsercion;
 
 
         AlertDialog.Builder builder=new AlertDialog.Builder(getActivity());
 
         builder.setView(view);
 
-        LinearLayout lay_gol,lay_parada,lay_fuera,lay_recu,lay_blocaje,lay_ataque,lay_pasos,lay_pisando,lay_perdida,lay_ataque2,lay_amarilla,lay_2,lay_roja,lay_azul;
+        LinearLayout lay_gol,lay_parada,lay_fuera,lay_recu,lay_blocaje,lay_ataque,lay_pasos,lay_pisando,lay_perdida,lay_ataque2,lay_amarilla,lay_2,lay_roja;
         lay_gol=(LinearLayout)view.findViewById(R.id.lay_gol);
         lay_gol.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -159,15 +160,6 @@ public class DialogAcciones extends DialogFragment {
             public void onClick(View view) {
 
                 fragment.recibirDialog(12,jugador);
-                dismiss();
-            }
-        });
-        lay_azul=(LinearLayout)view.findViewById(R.id.lay_azul);
-        lay_azul.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-                fragment.recibirDialog(13,jugador);
                 dismiss();
             }
         });
