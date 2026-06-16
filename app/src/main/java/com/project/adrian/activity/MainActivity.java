@@ -97,7 +97,7 @@ public class MainActivity extends BaseActivity{
 
 
 
-        LinearLayout ll=(LinearLayout) findViewById(R.id.layout_añadir);
+        View ll = findViewById(R.id.layout_añadir);
         ll.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

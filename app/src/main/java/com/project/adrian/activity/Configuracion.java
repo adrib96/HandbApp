@@ -35,8 +35,8 @@ public class Configuracion extends BaseActivity {
 
         db = AppDatabase.getDatabase(this);
 
-        LinearLayout lb=(LinearLayout)findViewById(R.id.l_borrar);
-        LinearLayout li=(LinearLayout)findViewById(R.id.l_idioma);
+        View lb = findViewById(R.id.l_borrar);
+        View li = findViewById(R.id.l_idioma);
 
 
         lb.setOnClickListener(new View.OnClickListener() {

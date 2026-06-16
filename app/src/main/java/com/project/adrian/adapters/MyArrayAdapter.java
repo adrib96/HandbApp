@@ -17,14 +17,6 @@ import java.util.List;
 
 public class MyArrayAdapter extends ArrayAdapter<Jugador>{
 
-
-    private TextView tv_nombre,tv_posicion,tv_dorsal;
-    private ImageView camiseta;
-
-    public MyArrayAdapter(@NonNull Context context, int resource, @NonNull Jugador[] objects) {
-        super(context, resource, objects);
-    }
-
     public MyArrayAdapter(@NonNull Context context, int resource, @NonNull List<Jugador> objects) {
         super(context, resource, objects);
     }
@@ -32,27 +24,29 @@ public class MyArrayAdapter extends ArrayAdapter<Jugador>{
     @NonNull
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-        Jugador j=getItem(position);
-        View v;
-        v= LayoutInflater.from(getContext()).inflate(R.layout.basiclistitemview,parent,false);
-
-        tv_nombre=(TextView)v.findViewById(R.id.tv_nombre);
-        tv_posicion=(TextView)v.findViewById(R.id.tv_posicion);
-        tv_dorsal=(TextView)v.findViewById(R.id.tv_dorsal);
-
-        camiseta=(ImageView)v.findViewById(R.id.iv_camiseta);
-
-        tv_nombre.setText(j.getNombre());
-        tv_posicion.setText(j.getPosicion());
-        tv_dorsal.setText(j.getDorsal());
-
-
-        if(j.posicion.equalsIgnoreCase("portero")){
-            camiseta.setImageResource(R.drawable.sudadera);
-        }else{
-            camiseta.setImageResource(R.drawable.camiseta);
+        Jugador j = getItem(position);
+        
+        if (convertView == null) {
+            convertView = LayoutInflater.from(getContext()).inflate(R.layout.basiclistitemview, parent, false);
         }
 
-        return v;
+        TextView tv_nombre = convertView.findViewById(R.id.tv_nombre);
+        TextView tv_posicion = convertView.findViewById(R.id.tv_posicion);
+        TextView tv_dorsal = convertView.findViewById(R.id.tv_dorsal);
+        ImageView camiseta = convertView.findViewById(R.id.iv_camiseta);
+
+        if (j != null) {
+            tv_nombre.setText(j.getNombre());
+            tv_posicion.setText(j.getPosicion());
+            tv_dorsal.setText(j.getDorsal());
+
+            if (j.posicion != null && j.posicion.equalsIgnoreCase("portero")) {
+                camiseta.setImageResource(R.drawable.sudadera);
+            } else {
+                camiseta.setImageResource(R.drawable.camiseta);
+            }
+        }
+
+        return convertView;
     }
 }

@@ -17,59 +17,44 @@ import java.util.List;
 
 public class AdapterListJugadores extends ArrayAdapter<Jugador> {
 
-
-private TextView tv_nombre,tv_dorsal;
-private ImageView camiseta;
-
-
-public AdapterListJugadores(@NonNull Context context, int resource, @NonNull Jugador[] objects) {
+    public AdapterListJugadores(@NonNull Context context, int resource, @NonNull List<Jugador> objects) {
         super(context, resource, objects);
+    }
+
+    @NonNull
+    @Override
+    public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+        Jugador j = getItem(position);
+        
+        if (convertView == null) {
+            convertView = LayoutInflater.from(getContext()).inflate(R.layout.list_jugadores, parent, false);
         }
 
-public AdapterListJugadores(@NonNull Context context, int resource, @NonNull List<Jugador> objects) {
-        super(context, resource, objects);
-        }
+        TextView tv_nombre = convertView.findViewById(R.id.tv_nombre2);
+        TextView tv_dorsal = convertView.findViewById(R.id.tv_dorsal2);
+        ImageView camiseta = convertView.findViewById(R.id.iv_camisetas);
 
-@NonNull
-@Override
-public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-        Jugador j=getItem(position);
-        View v;
-        v= LayoutInflater.from(getContext()).inflate(R.layout.list_jugadores,parent,false);
+        if (j != null) {
+            tv_nombre.setText(j.getNombre());
+            tv_dorsal.setText(j.getDorsal());
 
-        tv_nombre=(TextView)v.findViewById(R.id.tv_nombre2);
-
-        tv_dorsal=(TextView)v.findViewById(R.id.tv_dorsal2);
-
-        camiseta=(ImageView)v.findViewById(R.id.iv_camisetas);
-
-        tv_nombre.setText(j.getNombre());
-
-        tv_dorsal.setText(j.getDorsal());
-
-        if(j.posicion.equalsIgnoreCase("portero")){
+            if (j.posicion != null && j.posicion.equalsIgnoreCase("portero")) {
                 camiseta.setImageResource(R.drawable.sudadera);
-        }else{
+            } else {
                 camiseta.setImageResource(R.drawable.camiseta);
+            }
         }
 
+        return convertView;
+    }
 
-        return v;
-        }
-        @Override
-        public int getViewTypeCount() {
-                if(getCount() > 0){
-                        return getCount();
-                }else{
-                        return super.getViewTypeCount();
-                }
+    @Override
+    public int getViewTypeCount() {
+        return 1;
+    }
 
-        }
-
-        @Override
-        public int getItemViewType(int position) {
-
-                return 0;
-        }
-
+    @Override
+    public int getItemViewType(int position) {
+        return 0;
+    }
 }

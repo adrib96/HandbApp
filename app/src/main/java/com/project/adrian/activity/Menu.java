@@ -19,18 +19,16 @@ public class Menu extends BaseActivity {
         setContentView(R.layout.activity_menu);
         setupToolbar(R.id.toolbar, false);
 
-        LinearLayout lplantilla=(LinearLayout) findViewById(R.id.l_plantilla);
+        View lplantilla = findViewById(R.id.l_plantilla);
         lplantilla.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 Intent i = new Intent(getApplicationContext(),MainActivity.class);
                 startActivity(i);
-
             }
         });
 
-
-        LinearLayout lconfig=(LinearLayout) findViewById(R.id.l_config);
+        View lconfig = findViewById(R.id.l_config);
         lconfig.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -39,7 +37,7 @@ public class Menu extends BaseActivity {
             }
         });
 
-        LinearLayout lpartidos=(LinearLayout) findViewById(R.id.l_partidos);
+        View lpartidos = findViewById(R.id.l_partidos);
         lpartidos.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -47,7 +45,7 @@ public class Menu extends BaseActivity {
             }
         });
 
-        LinearLayout lnuevo=(LinearLayout) findViewById(R.id.l_nuevo);
+        View lnuevo = findViewById(R.id.l_nuevo);
         lnuevo.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

@@ -44,4 +44,6 @@
     <string name="error_dorsal_existente">Este dorsal ya existe</string>
 
 
+    <string name="welcome">Bienvenido</string>
+    <string name="welcome_subtitle">Gestión de estadísticas de balonmano</string>
 </resources>

@@ -43,15 +43,15 @@ public class FragmentResumen extends Fragment implements Serializable{
         equipo = activity.p.getAcciones();
 
         if (list != null) {
-            // Recreamos el adaptador para asegurar la sincronía total con la lista del partido
-            adapter = new AdapterAcciones(activity, 0, equipo);
-            if (activity.p.nombreRival != null) {
-                adapter.setNombreRival(activity.p.nombreRival);
+            if (adapter == null) {
+                adapter = new AdapterAcciones(activity, 0, equipo);
+                if (activity.p.nombreRival != null) {
+                    adapter.setNombreRival(activity.p.nombreRival);
+                }
+                list.setAdapter(adapter);
+            } else {
+                adapter.notifyDataSetChanged();
             }
-            list.setAdapter(adapter);
-            
-            // Forzar a la lista a refrescarse
-            adapter.notifyDataSetChanged();
             
             // Desplazar al final para ver la última acción introducida
             list.post(new Runnable() {
@@ -59,6 +59,7 @@ public class FragmentResumen extends Fragment implements Serializable{
                 public void run() {
                     if (adapter != null && adapter.getCount() > 0) {
                         list.setSelection(adapter.getCount() - 1);
+                        list.smoothScrollToPosition(adapter.getCount() - 1);
                     }
                 }
             });

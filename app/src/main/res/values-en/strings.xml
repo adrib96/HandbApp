@@ -34,4 +34,6 @@
 
     <string name="tit_partido">Match</string>
     <string name="error_dorsal_existente">The number already exists</string>
+    <string name="welcome">Welcome</string>
+    <string name="welcome_subtitle">Handball stats management</string>
 </resources>

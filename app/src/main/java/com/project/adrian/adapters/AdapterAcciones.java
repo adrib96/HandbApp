@@ -36,7 +36,10 @@ public class AdapterAcciones extends ArrayAdapter<Accion> {
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
         Accion a = getItem(position);
-        View v = LayoutInflater.from(getContext()).inflate(R.layout.list_accion, parent, false);
+        View v = convertView;
+        if (v == null) {
+            v = LayoutInflater.from(getContext()).inflate(R.layout.list_accion, parent, false);
+        }
 
         TextView tvSeparador = v.findViewById(R.id.tv_separador);
         LinearLayout layoutLocal = v.findViewById(R.id.layout_local);
@@ -94,14 +97,10 @@ public class AdapterAcciones extends ArrayAdapter<Accion> {
         try {
             String[] parts = minuto.split(":");
             int mins = Integer.parseInt(parts[0]);
-            int secs = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
             
-            // Segunda parte es estrictamente DESPUÉS de 30:00
-            // 30:00 sigue siendo primera parte (fin del periodo)
-            if (mins > 30) return true;
-            if (mins == 30 && secs > 0) return true;
-            
-            return false;
+            // Si el tiempo es > 30 minutos, consideramos que es segunda parte o prórroga
+            // Esto evita que si se pasa de 30:00 el separador se vuelva loco
+            return mins >= 30;
         } catch (Exception e) {
             return false;
         }

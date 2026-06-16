@@ -14,7 +14,7 @@
         <activity
             android:name="com.project.adrian.activity.Inicio"
             android:exported="true"
-            android:theme="@style/Theme.AppCompat.NoActionBar">
+            android:theme="@style/AppTheme.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
