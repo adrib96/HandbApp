@@ -55,4 +55,6 @@
 
     <string name="welcome">Bienvenido</string>
     <string name="welcome_subtitle">Gestión de equipo de balonmano</string>
+    <string name="proximamente" translatable="false">Próximamente</string>
+    <string name="tu_equipo" translatable="false">Tu Equipo</string>
 </resources>

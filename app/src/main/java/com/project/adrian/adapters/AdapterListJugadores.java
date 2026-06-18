@@ -1,14 +1,15 @@
 package com.project.adrian.adapters;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.project.adrian.entities.Jugador;
 import com.project.adrian.handbapp.R;
@@ -24,37 +25,30 @@ public class AdapterListJugadores extends ArrayAdapter<Jugador> {
     @NonNull
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-        Jugador j = getItem(position);
-        
-        if (convertView == null) {
-            convertView = LayoutInflater.from(getContext()).inflate(R.layout.list_jugadores, parent, false);
+        View view = convertView;
+        if (view == null) {
+            view = LayoutInflater.from(getContext()).inflate(R.layout.list_jugadores, parent, false);
         }
 
-        TextView tv_nombre = convertView.findViewById(R.id.tv_nombre2);
-        TextView tv_dorsal = convertView.findViewById(R.id.tv_dorsal2);
-        ImageView camiseta = convertView.findViewById(R.id.iv_camisetas);
-
+        Jugador j = getItem(position);
         if (j != null) {
-            tv_nombre.setText(j.getNombre());
-            tv_dorsal.setText(j.getDorsal());
+            TextView tvNombre = view.findViewById(R.id.tv_nombre2);
+            TextView tvPosicion = view.findViewById(R.id.tv_posicion2);
+            TextView tvDorsal = view.findViewById(R.id.tv_dorsal2);
+            ImageView ivCamiseta = view.findViewById(R.id.iv_camisetas);
 
-            if (j.posicion != null && j.posicion.equalsIgnoreCase("portero")) {
-                camiseta.setImageResource(R.drawable.sudadera);
+            tvNombre.setText(j.nombre);
+            tvPosicion.setText(j.posicion);
+            tvDorsal.setText(j.dorsal);
+
+            String pos = j.posicion != null ? j.posicion.toLowerCase() : "";
+            if (pos.contains("portero") || pos.contains("portera")) {
+                ivCamiseta.setImageResource(R.drawable.camiseta_portero_moderna);
             } else {
-                camiseta.setImageResource(R.drawable.camiseta);
+                ivCamiseta.setImageResource(R.drawable.camiseta_moderna);
             }
         }
 
-        return convertView;
-    }
-
-    @Override
-    public int getViewTypeCount() {
-        return 1;
-    }
-
-    @Override
-    public int getItemViewType(int position) {
-        return 0;
+        return view;
     }
 }
