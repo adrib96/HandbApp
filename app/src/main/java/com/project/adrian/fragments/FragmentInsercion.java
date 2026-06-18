@@ -2,8 +2,6 @@ package com.project.adrian.fragments;
 
 import android.content.Context;
 import android.os.Bundle;
-import androidx.fragment.app.Fragment;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,52 +10,45 @@ import android.widget.AdapterView;
 import android.widget.ListView;
 import android.widget.Toast;
 
-import com.project.adrian.adapters.AdapterListJugadores;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
 import com.project.adrian.activity.Activity_Partido;
+import com.project.adrian.adapters.AdapterListJugadores;
 import com.project.adrian.dialogs.DialogAcciones;
 import com.project.adrian.dialogs.DialogAccionesPortero;
 import com.project.adrian.entities.Accion;
 import com.project.adrian.entities.Jugador;
 import com.project.adrian.entities.Partido;
-import com.project.adrian.interfaces.Comunicador;
 import com.project.adrian.handbapp.R;
+import com.project.adrian.interfaces.Comunicador;
 
-
-import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public class FragmentInsercion extends Fragment implements Serializable{
+public class FragmentInsercion extends Fragment implements Serializable {
 
-    final ArrayList<Partido> arr = new ArrayList<Partido>();
-    Partido p=null;
+    Partido p = null;
     Partido pp;
 
     ListView list;
-    ListView acciones;
-
 
     Comunicador comunicacion;
 
-    int jugadorSeleccionado;
-    int primerElemento=0;
-
-    int totalItems=0;
-
-    FragmentDatos fragmentDatos;
-    FragmentResumen fragmentResumen;
     Activity_Partido activity;
-    boolean primera=true;
 
     private com.project.adrian.database.AppDatabase db;
-    private final java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        comunicacion=(Comunicador)getActivity();
+        comunicacion = (Comunicador) getActivity();
         if (getArguments() != null) {
-            pp=(Partido) getArguments().getSerializable("partido");
+            pp = (Partido) getArguments().getSerializable("partido");
         }
         db = com.project.adrian.database.AppDatabase.getDatabase(getContext());
     }
@@ -67,176 +58,110 @@ public class FragmentInsercion extends Fragment implements Serializable{
         final int partidoId = activity.partidoId;
         if (partidoId == -1) return;
 
-        executor.execute(new Runnable() {
-            @Override
-            public void run() {
-                com.project.adrian.entities.EstadisticaJugador stats = db.estadisticaDao().getStatsByJugador(partidoId, dorsal);
-                if (stats != null) {
-                    switch (codigo) {
-                        case 0: // GOL
-                            stats.goles++;
-                            stats.lanzamientos++;
-                            break;
-                        case 1: // PARADA (RIVAL) o PARADA propia si es portero
-                            if (stats.esPortero) stats.paradas++;
-                            stats.lanzamientos++;
-                            break;
-                        case 2: // FUERA
-                            stats.fuera++;
-                            stats.lanzamientos++;
-                            break;
-                        case 3: // RECU
-                            stats.recuperaciones++;
-                            break;
-                        case 4: // BLOCAJE
-                            stats.bloqueos++;
-                            break;
-                        case 5: // ATAQUE PROVOCADO
-                            stats.ataque_provocado++;
-                            break;
-                        case 6: // PASOS
-                            stats.pasos++;
-                            break;
-                        case 7: // PISANDO
-                            stats.pisando++;
-                            break;
-                        case 8: // PERDIDA
-                            stats.perdidas++;
-                            break;
-                        case 9: // ATAQUE CAUSADO
-                            stats.ataque_causado++;
-                            break;
-                        case 10: // AMARILLA
-                            stats.amarilla++;
-                            break;
-                        case 11: // 2MIN
-                            stats.dosMin++;
-                            break;
-                        case 12: // ROJA
-                            stats.roja++;
-                            break;
-                        case 14: // GOL CONTRA (PORTERO)
-                            stats.golContra++;
-                            break;
-                        case 15: // PARADA CONTRA (PORTERO)
-                            stats.paradaContra++;
-                            break;
-                        case 16: // GOL PENAL (PORTERO)
-                            stats.golPenal++;
-                            break;
-                        case 17: // PARADA PENAL (PORTERO)
-                            stats.paradaPenal++;
-                            break;
+        executor.execute(() -> {
+            com.project.adrian.entities.EstadisticaJugador stats = db.estadisticaDao().getStatsByJugador(partidoId, dorsal);
+            if (stats != null) {
+                switch (codigo) {
+                    case 0 -> { // GOL
+                        stats.goles++;
+                        stats.lanzamientos++;
                     }
-                    db.estadisticaDao().update(stats);
+                    case 1 -> { // PARADA (RIVAL) o PARADA propia si es portero
+                        if (stats.esPortero) stats.paradas++;
+                        stats.lanzamientos++;
+                    }
+                    case 2 -> { // FUERA
+                        stats.fuera++;
+                        stats.lanzamientos++;
+                    }
+                    case 3 -> stats.recuperaciones++; // RECU
+                    case 4 -> stats.bloqueos++; // BLOCAJE
+                    case 5 -> stats.ataque_provocado++; // ATAQUE PROVOCADO
+                    case 6 -> stats.pasos++; // PASOS
+                    case 7 -> stats.pisando++; // PISANDO
+                    case 8 -> stats.perdidas++; // PERDIDA
+                    case 9 -> stats.ataque_causado++; // ATAQUE CAUSADO
+                    case 10 -> stats.amarilla++; // AMARILLA
+                    case 11 -> stats.dosMin++; // 2MIN
+                    case 12 -> stats.roja++; // ROJA
+                    case 14 -> stats.golContra++; // GOL CONTRA (PORTERO)
+                    case 15 -> stats.paradaContra++; // PARADA CONTRA (PORTERO)
+                    case 16 -> stats.golPenal++; // GOL PENAL (PORTERO)
+                    case 17 -> stats.paradaPenal++; // PARADA PENAL (PORTERO)
                 }
+                db.estadisticaDao().update(stats);
             }
         });
     }
 
     @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        // Ya no leemos de ficheros .dat, usamos los datos pasados por la Activity
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_insercion, container, false);
+        list = view.findViewById(R.id.lv_jugadores);
+        return view;
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_insercion, container, false);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        actualizaLista();
     }
 
-    @Override
-    public void onActivityCreated(Bundle state) {
-        super.onActivityCreated(state);
-
-        activity = (Activity_Partido) getActivity();
-        if (activity == null) return;
+    public void actualizaLista() {
+        if (getActivity() == null) return;
         
-        p = activity.p;
-        fragmentDatos = activity.fragmentDatos;
-        fragmentResumen = activity.fragmentResumen;
+        com.project.adrian.activity.Activity_Partido act = (com.project.adrian.activity.Activity_Partido) getActivity();
+        if (act.p == null) return;
+        
+        p = act.p;
+        final ArrayList<Jugador> equipo = p.equipo;
+        
+        if (list != null && equipo != null) {
+            final AdapterListJugadores maa = new AdapterListJugadores(getActivity(), 0, equipo);
+            list.setAdapter(maa);
+            
+            list.setOnItemClickListener((adapterView, v, i, l) -> {
+                // Usamos la posición 'i' del adaptador directamente sobre la lista 'equipo'
+                Jugador seleccionado = equipo.get(i);
+                String pos = seleccionado.getPosicion() != null ? seleccionado.getPosicion().toLowerCase() : "";
 
-        if (p == null) return; // Si aún no hay partido cargado, salimos
-
-        ArrayList<Jugador> equipo = p.equipo;
-        final AdapterListJugadores maa = new AdapterListJugadores(getActivity(), 0, equipo);
-        list = (ListView) getView().findViewById(R.id.lv_jugadores);
-        list.setAdapter(maa);
-
-        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-                if(p.equipo.get(i).getPosicion().equalsIgnoreCase("portero")) {
-
+                if (pos.contains("portero") || pos.contains("portera")) {
                     openDialogPortero(i);
-
-                }else{
+                } else {
                     openDialog(i);
                 }
-
-
-                Toast.makeText(getActivity(),p.equipo.get(i).getNombre(), Toast.LENGTH_SHORT).show();
-
-            }
-
-        });
-
-
-        list.setOnScrollListener(new AbsListView.OnScrollListener() {
-            private int currentVisibleItemCount;
-            private int currentScrollState;
-            private int currentFirstVisibleItem;
-            private int totalItem;
-
-
-            @Override
-            public void onScrollStateChanged(AbsListView view, int scrollState) {
-                // TODO Auto-generated method stub
-                this.currentScrollState = scrollState;
-            }
-
-            @Override
-            public void onScroll(AbsListView view, int firstVisibleItem,
-                                 int visibleItemCount, int totalItemCount) {
-                // TODO Auto-generated method stub
-                this.currentFirstVisibleItem = firstVisibleItem;
-                this.currentVisibleItemCount = visibleItemCount;
-                this.totalItem = totalItemCount;
-                primerElemento=firstVisibleItem;
-                totalItems=visibleItemCount;
-            }
-
-        });
+            });
+        }
     }
 
-    public void openDialog(int jugador){
+    @Override
+    public void onResume() {
+        super.onResume();
+        actualizaLista();
+    }
 
+    public void openDialog(int jugador) {
         Bundle data = new Bundle();
-
-        data.putInt("jugador",jugador);
-        DialogAcciones da=new DialogAcciones();
-
+        data.putInt("jugador", jugador);
+        DialogAcciones da = new DialogAcciones();
         da.setArguments(data);
-        da.show(getFragmentManager(),"example");
-
+        da.show(getParentFragmentManager(), "example");
     }
-    public void openDialogPortero(int jugador){
 
+    public void openDialogPortero(int jugador) {
         Bundle data = new Bundle();
-
-        data.putInt("jugador",jugador);
-        DialogAccionesPortero da=new DialogAccionesPortero();
-
+        data.putInt("jugador", jugador);
+        DialogAccionesPortero da = new DialogAccionesPortero();
         da.setArguments(data);
-        da.show(getFragmentManager(),"example");
-
+        da.show(getParentFragmentManager(), "example");
     }
-    public void recibirDialog(int resultado,int jugador){
+
+    public void recibirDialog(int resultado, int jugador) {
         Jugador jc = p.equipo.get(jugador);
         actualizarEstadistica(jc.getDorsal(), resultado);
 
-        switch (resultado){
-            case 0: // GOL
+        switch (resultado) {
+            case 0 -> { // GOL
                 if (p.isEquipoLocal()) {
                     comunicacion.golLocal();
                 } else {
@@ -245,70 +170,57 @@ public class FragmentInsercion extends Fragment implements Serializable{
                 jc.setGoles(jc.getGoles() + 1);
                 jc.setLanzamientos(jc.getLanzamientos() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 1, p.isEquipoLocal()));
-                break;
-            case 1: // PARADA RIVAL /lanzamiento fallado
-                jc.setParadas(jc.getParadas() + 1); // En jugador de campo suele ser "lanzamiento fallado"
+            }
+            case 1 -> { // PARADA RIVAL
+                jc.setParadas(jc.getParadas() + 1);
                 jc.setLanzamientos(jc.getLanzamientos() + 1);
-                break;
-            case 2: // FUERA
+            }
+            case 2 -> { // FUERA
                 jc.setFuera(jc.getFuera() + 1);
                 jc.setLanzamientos(jc.getLanzamientos() + 1);
-                break;
-            case 3: // RECUPERACION
-                jc.setRecuperacion(jc.getRecuperacion() + 1);
-                break;
-            case 4: // BLOCAJE
-                jc.setBlocaje(jc.getBlocaje() + 1);
-                break;
-            case 5: // ATAQUE PROVOCADO
-                jc.setAtaque_provocado(jc.getAtaque_provocado() + 1);
-                break;
-            case 6: // PASOS
-                jc.setPasos(jc.getPasos() + 1);
-                break;
-            case 7: // PISANDO
-                jc.setPisando(jc.getPisando() + 1);
-                break;
-            case 8: // PERDIDA
-                jc.setPerdida(jc.getPerdida() + 1);
-                break;
-            case 9: // ATAQUE CAUSADO
-                jc.setAtaque_causado(jc.getAtaque_causado() + 1);
-                break;
-            case 10: // AMARILLA
+            }
+            case 3 -> jc.setRecuperacion(jc.getRecuperacion() + 1);
+            case 4 -> jc.setBlocaje(jc.getBlocaje() + 1);
+            case 5 -> jc.setAtaque_provocado(jc.getAtaque_provocado() + 1);
+            case 6 -> jc.setPasos(jc.getPasos() + 1);
+            case 7 -> jc.setPisando(jc.getPisando() + 1);
+            case 8 -> jc.setPerdida(jc.getPerdida() + 1);
+            case 9 -> jc.setAtaque_causado(jc.getAtaque_causado() + 1);
+            case 10 -> { // AMARILLA
                 jc.setAmarilla(jc.getAmarilla() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 2, p.isEquipoLocal()));
-                break;
-            case 11: // 2MIN
+            }
+            case 11 -> { // 2MIN
                 jc.setDosmin(jc.getDosmin() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 3, p.isEquipoLocal()));
-                break;
-            case 12: // ROJA
+            }
+            case 12 -> { // ROJA
                 jc.setRoja(jc.getRoja() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 4, p.isEquipoLocal()));
-                break;
+            }
         }
         actualizarUI();
     }
-    public void recibirDialogPortero(int resultado,int jugador){
+
+    public void recibirDialogPortero(int resultado, int jugador) {
         Jugador jc = p.equipo.get(jugador);
         
-        // Mapeo de resultados de portero a códigos de estadística
-        int codigoEst = resultado;
-        if (resultado == 0) codigoEst = 14; // GOL RECIBIDO (se trata como gol contra)
-        else if (resultado == 4) codigoEst = 8; // Perdida
-        else if (resultado == 5) codigoEst = 10; // Amarilla
-        else if (resultado == 6) codigoEst = 11; // 2min
-        else if (resultado == 7) codigoEst = 12; // Roja
-        else if (resultado == 9) codigoEst = 14; // GOL CONTRA
-        else if (resultado == 10) codigoEst = 15; // PARADA CONTRA
-        else if (resultado == 11) codigoEst = 16; // GOL PENAL
-        else if (resultado == 12) codigoEst = 17; // PARADA PENAL
+        int codigoEst = switch (resultado) {
+            case 0, 9 -> 14; // GOL RECIBIDO / GOL CONTRA
+            case 4 -> 8; // Perdida
+            case 5 -> 10; // Amarilla
+            case 6 -> 11; // 2min
+            case 7 -> 12; // Roja
+            case 10 -> 15; // PARADA CONTRA
+            case 11 -> 16; // GOL PENAL
+            case 12 -> 17; // PARADA PENAL
+            default -> resultado;
+        };
         
         actualizarEstadistica(jc.getDorsal(), codigoEst);
 
-        switch (resultado){
-            case 0: // GOL RECIBIDO (Gol del rival)
+        switch (resultado) {
+            case 0, 9 -> { // GOL RECIBIDO / GOL CONTRA
                 if (p.isEquipoLocal()) {
                     comunicacion.golVisitante();
                 } else {
@@ -316,46 +228,31 @@ public class FragmentInsercion extends Fragment implements Serializable{
                 }
                 jc.setGolContra(jc.getGolContra() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 6, p.isEquipoLocal()));
-                break;
-            case 1: // PARADA
+            }
+            case 1 -> { // PARADA
                 jc.setParadas(jc.getParadas() + 1);
                 jc.setLanzamientos(jc.getLanzamientos() + 1);
-                break;
-            case 2: // FUERA
+            }
+            case 2 -> { // FUERA
                 jc.setFuera(jc.getFuera() + 1);
                 jc.setLanzamientos(jc.getLanzamientos() + 1);
-                break;
-            case 3: // RECUPERACION
-                jc.setRecuperacion(jc.getRecuperacion() + 1);
-                break;
-            case 4: // PERDIDA
-                jc.setPerdida(jc.getPerdida() + 1);
-                break;
-            case 5: // AMARILLA
+            }
+            case 3 -> jc.setRecuperacion(jc.getRecuperacion() + 1);
+            case 4 -> jc.setPerdida(jc.getPerdida() + 1);
+            case 5 -> { // AMARILLA
                 jc.setAmarilla(jc.getAmarilla() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 2, p.isEquipoLocal()));
-                break;
-            case 6: // 2MIN
+            }
+            case 6 -> { // 2MIN
                 jc.setDosmin(jc.getDosmin() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 3, p.isEquipoLocal()));
-                break;
-            case 7: // ROJA
+            }
+            case 7 -> { // ROJA
                 jc.setRoja(jc.getRoja() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 4, p.isEquipoLocal()));
-                break;
-            case 9: // GOL CONTRA
-                if (p.isEquipoLocal()) {
-                    comunicacion.golVisitante();
-                } else {
-                    comunicacion.golLocal();
-                }
-                jc.setGolContra(jc.getGolContra() + 1);
-                p.acciones.add(new Accion(jc, activity.obtenTiempo(), 6, p.isEquipoLocal()));
-                break;
-            case 10: // PARADA CONTRA
-                jc.setParadaContra(jc.getParadaContra() + 1);
-                break;
-            case 11: // GOL PENAL
+            }
+            case 10 -> jc.setParadaContra(jc.getParadaContra() + 1);
+            case 11 -> { // GOL PENAL
                 if (p.isEquipoLocal()) {
                     comunicacion.golVisitante();
                 } else {
@@ -363,10 +260,8 @@ public class FragmentInsercion extends Fragment implements Serializable{
                 }
                 jc.setGolPenal(jc.getGolPenal() + 1);
                 p.acciones.add(new Accion(jc, activity.obtenTiempo(), 6, p.isEquipoLocal()));
-                break;
-            case 12: // PARADA PENAL
-                jc.setParadaPenal(jc.getParadaPenal() + 1);
-                break;
+            }
+            case 12 -> jc.setParadaPenal(jc.getParadaPenal() + 1);
         }
         actualizarUI();
     }
@@ -376,13 +271,9 @@ public class FragmentInsercion extends Fragment implements Serializable{
         if (activity == null) return;
         
         FragmentDatos fd = activity.getFragmentDatos();
-        if (fd != null) {
-            fd.actualizaDatos();
-        }
+        if (fd != null) fd.actualizaDatos();
         
         FragmentResumen fr = activity.getFragmentResumen();
-        if (fr != null) {
-            fr.actualizaResumen();
-        }
+        if (fr != null) fr.actualizaResumen();
     }
 }

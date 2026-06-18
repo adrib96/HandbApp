@@ -12,9 +12,10 @@
         <item name="colorOnSecondary">@color/blanco</item>
 
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
+        <item name="android:statusBarColor">@color/colorPrimary</item>
         <item name="android:windowTranslucentStatus">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightStatusBar">false</item>
 
         <!-- Default Widget Styles -->
         <item name="materialButtonStyle">@style/Widget.HandbApp.Button</item>

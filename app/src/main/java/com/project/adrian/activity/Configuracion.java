@@ -1,31 +1,21 @@
- package com.project.adrian.activity;
+package com.project.adrian.activity;
 
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.content.res.Configuration;
+import android.app.AlertDialog;
 import android.os.Bundle;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import android.util.Log;
-import android.view.KeyEvent;
 import android.view.View;
-import android.widget.LinearLayout;
+import android.widget.Toast;
 
-import com.project.adrian.database.AppDatabase;
+import androidx.cardview.widget.CardView;
+
 import com.project.adrian.handbapp.R;
 
-import java.io.ObjectOutputStream;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class Configuracion extends BaseActivity {
 
-    private static Locale locale;
-    private static Configuration config = new Configuration();
+    private com.project.adrian.database.AppDatabase db;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private AppDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,101 +23,37 @@ public class Configuracion extends BaseActivity {
         setContentView(R.layout.activity_configuracion);
         setupToolbar(R.id.toolbar, true);
 
-        db = AppDatabase.getDatabase(this);
+        db = com.project.adrian.database.AppDatabase.getDatabase(this);
 
-        View lb = findViewById(R.id.l_borrar);
-        View li = findViewById(R.id.l_idioma);
+        View lBorrar = findViewById(R.id.l_borrar);
+        lBorrar.setOnClickListener(view -> mostrarDialogoBorrar());
 
-
-        lb.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-                AlertDialog.Builder builder = new AlertDialog.Builder(Configuracion.this);
-                builder.setMessage(R.string.dialog_estasSeguro)
-                        .setPositiveButton(R.string.dialog_aceptar, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int id) {
-
-                                executor.execute(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        db.jugadorDao().deleteAll();
-                                        // Aquí también se borraban los partidos, pero por ahora solo jugadores
-                                    }
-                                });
-
-                            }
-                        })
-                        .setNegativeButton(R.string.dialog_cancelar, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int id) {
-
-                            }
-                        });
-                AlertDialog ad=builder.create();
-                ad.show();
-                // Create the AlertDialog object and return it
-
-
-
-            }
-        });
-
-
-
-
-        li.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-
-                AlertDialog.Builder builder = new AlertDialog.Builder(Configuracion.this);
-
-                final String[] items = new String[2];
-
-                items[0] ="Español";
-                items[1] ="English";
-
-
-                builder.setTitle(R.string.dialog_idioma)
-                        .setSingleChoiceItems(items, 0, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                dialog.dismiss();
-                                switch(which){
-                                    case 0:
-                                        locale = new Locale("es");
-                                        config.locale =locale;
-                                        break;
-                                    case 1:
-                                        locale = new Locale("en");
-                                        config.locale =locale;
-                                        break;
-
-                                }
-                                getResources().updateConfiguration(config, null);
-                                Intent refresh = new Intent(Configuracion.this, Configuracion.class);
-                                startActivity(refresh);
-                                finish();
-
-
-                            }
-                        });
-
-
-                AlertDialog ad=builder.create();
-                ad.show();
-            }
-
-
-
-            }
-        );
-
-
-
+        View lIdioma = findViewById(R.id.l_idioma);
+        lIdioma.setOnClickListener(view -> mostrarDialogoIdioma());
     }
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
+
+    private void mostrarDialogoBorrar() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.tv_borrar)
+                .setMessage(R.string.dialog_estasSeguro)
+                .setPositiveButton(R.string.dialog_aceptar, (dialog, which) -> {
+                    executor.execute(() -> {
+                        db.clearAllTables();
+                        runOnUiThread(() -> Toast.makeText(Configuracion.this, "Registros eliminados", Toast.LENGTH_SHORT).show());
+                    });
+                })
+                .setNegativeButton(R.string.dialog_cancelar, null)
+                .show();
+    }
+
+    private void mostrarDialogoIdioma() {
+        final String[] idiomas = {"Español", "English"};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_idioma)
+                .setItems(idiomas, (dialog, which) -> {
+                    // Lógica para cambiar idioma si se requiere en el futuro
+                    Toast.makeText(Configuracion.this, "Seleccionado: " + idiomas[which], Toast.LENGTH_SHORT).show();
+                })
+                .show();
     }
 }

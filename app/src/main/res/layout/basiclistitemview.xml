@@ -24,7 +24,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerInside"
-                app:srcCompat="@drawable/camiseta" />
+                app:srcCompat="@drawable/camiseta_moderna" />
 
             <TextView
                 android:id="@+id/tv_dorsal"

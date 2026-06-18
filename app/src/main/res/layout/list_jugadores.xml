@@ -15,7 +15,7 @@
             android:id="@+id/iv_camisetas"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:srcCompat="@drawable/camiseta" />
+            app:srcCompat="@drawable/camiseta_moderna" />
 
         <TextView
             android:id="@+id/tv_dorsal2"
@@ -29,15 +29,29 @@
             android:textStyle="bold" />
     </FrameLayout>
 
-    <TextView
-        android:id="@+id/tv_nombre2"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_weight="1"
-        android:text="Nombre"
-        android:textColor="#333333"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_nombre2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nombre"
+            android:textColor="#333333"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_posicion2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Posición"
+            android:textColor="#666666"
+            android:textSize="14sp" />
+    </LinearLayout>
 
 </LinearLayout>

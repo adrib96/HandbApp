@@ -9,10 +9,9 @@ import android.view.Window;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import com.project.adrian.handbapp.R;
 
 public class BaseActivity extends AppCompatActivity {
@@ -24,59 +23,60 @@ public class BaseActivity extends AppCompatActivity {
 
     protected void setupSystemWindows() {
         Window window = getWindow();
-        // Permitimos que el contenido se dibuje detrás de las barras del sistema
+        
+        // 1. IMPORTANTE: Permitimos que el color de fondo se dibuje detrás de la barra de estado
         WindowCompat.setDecorFitsSystemWindows(window, false);
-        window.setStatusBarColor(Color.TRANSPARENT);
+        
+        // 2. Hacemos la barra de estado transparente para que se vea el azul de nuestra App detrás
+        window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        
+        // 3. Iconos blancos para que se vean sobre el azul
+        new WindowInsetsControllerCompat(window, window.getDecorView()).setAppearanceLightStatusBars(false);
     }
 
     @Override
     public void setContentView(int layoutResID) {
         super.setContentView(layoutResID);
-        applyToolbarInsets();
+        applyToolbarPadding();
     }
 
     @Override
     public void setContentView(View view) {
         super.setContentView(view);
-        applyToolbarInsets();
+        applyToolbarPadding();
     }
 
     @Override
     public void setContentView(View view, ViewGroup.LayoutParams params) {
         super.setContentView(view, params);
-        applyToolbarInsets();
+        applyToolbarPadding();
     }
 
-    private void applyToolbarInsets() {
+    /**
+     * Este método busca la Toolbar y le añade un margen interno superior (padding)
+     * igual al tamaño de la barra de notificaciones. Así el texto "Match" baja 
+     * a su sitio pero el color azul sigue rellenando todo el fondo hasta arriba.
+     */
+    private void applyToolbarPadding() {
         final View toolbar = findViewById(R.id.toolbar);
         if (toolbar != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(toolbar, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(toolbar, (v, insets) -> {
+                androidx.core.graphics.Insets systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
                 
-                // Calculamos la altura original de la Toolbar (normalmente 56dp)
-                // Si la altura es 0 o wrap_content, usamos el valor por defecto de Android
-                int toolbarHeight = v.getLayoutParams().height;
-                if (toolbarHeight <= 0) {
-                    // Valor por defecto aproximado de ?attr/actionBarSize
-                    toolbarHeight = (int) (56 * getResources().getDisplayMetrics().density);
+                // 1. Obtenemos la altura base de la Toolbar (normalmente 56dp)
+                // Si no está definida, usamos un valor estándar por defecto
+                int actionBarSize = (int) (56 * getResources().getDisplayMetrics().density);
+                
+                // 2. La nueva altura total será: Altura de la Toolbar + Altura de la barra de sistema
+                ViewGroup.LayoutParams lp = v.getLayoutParams();
+                if (lp != null) {
+                    lp.height = actionBarSize + systemBars.top;
+                    v.setLayoutParams(lp);
                 }
 
-                // Ajustamos la altura total de la Toolbar: Altura Original + Altura de la barra de estado
-                v.getLayoutParams().height = toolbarHeight + systemBars.top;
-                
-                // Aplicamos el padding superior para empujar el título y botones hacia abajo
+                // 3. Aplicamos el padding superior para que el texto y botones bajen
                 v.setPadding(v.getPaddingLeft(), systemBars.top, v.getPaddingRight(), v.getPaddingBottom());
                 
-                v.requestLayout();
-                return insets;
-            });
-        }
-
-        View content = findViewById(android.R.id.content);
-        if (content != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                v.setPadding(0, 0, 0, systemBars.bottom);
                 return insets;
             });
         }

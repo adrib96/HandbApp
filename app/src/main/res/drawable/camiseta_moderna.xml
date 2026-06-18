@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Cuerpo de la camiseta -->
+    <path
+        android:fillColor="#1A237E"
+        android:pathData="M20,20 L35,10 L65,10 L80,20 L85,45 L75,45 L75,90 L25,90 L25,45 L15,45 Z" />
+    <!-- Cuello -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,10 Q50,20 60,10 L65,10 Q50,25 35,10 Z" />
+    <!-- Detalle mangas -->
+    <path
+        android:fillColor="#3949AB"
+        android:pathData="M20,20 L15,45 L25,45 L25,30 Z M80,20 L85,45 L75,45 L75,30 Z" />
+</vector>

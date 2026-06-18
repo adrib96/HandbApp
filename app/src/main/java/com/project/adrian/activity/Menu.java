@@ -2,16 +2,12 @@ package com.project.adrian.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.project.adrian.handbapp.R;
 
 public class Menu extends BaseActivity {
-
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -19,39 +15,23 @@ public class Menu extends BaseActivity {
         setContentView(R.layout.activity_menu);
         setupToolbar(R.id.toolbar, false);
 
-        View lplantilla = findViewById(R.id.l_plantilla);
-        lplantilla.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = new Intent(getApplicationContext(),MainActivity.class);
-                startActivity(i);
-            }
+        findViewById(R.id.l_plantilla).setOnClickListener(view -> {
+            Intent i = new Intent(getApplicationContext(), MainActivity.class);
+            startActivity(i);
         });
 
-        View lconfig = findViewById(R.id.l_config);
-        lconfig.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i=new Intent(getApplicationContext(),Configuracion.class);
-                startActivity(i);
-            }
+        findViewById(R.id.l_config).setOnClickListener(view -> {
+            Intent i = new Intent(getApplicationContext(), Configuracion.class);
+            startActivity(i);
         });
 
-        View lpartidos = findViewById(R.id.l_partidos);
-        lpartidos.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Toast.makeText(getApplicationContext(), "Proximamente", Toast.LENGTH_SHORT).show();
-            }
-        });
+        findViewById(R.id.l_partidos).setOnClickListener(view -> 
+            Toast.makeText(getApplicationContext(), R.string.proximamente, Toast.LENGTH_SHORT).show()
+        );
 
-        View lnuevo = findViewById(R.id.l_nuevo);
-        lnuevo.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i=new Intent(getApplicationContext(),Rival_partido.class);
-                startActivity(i);
-            }
+        findViewById(R.id.l_nuevo).setOnClickListener(view -> {
+            Intent i = new Intent(getApplicationContext(), Rival_partido.class);
+            startActivity(i);
         });
     }
 }

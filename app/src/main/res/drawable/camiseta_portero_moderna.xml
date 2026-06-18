@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Cuerpo de la camiseta (Misma base que jugador) -->
+    <path
+        android:fillColor="#C6FF00"
+        android:pathData="M20,20 L35,10 L65,10 L80,20 L75,20 L75,90 L25,90 L25,20 Z" />
+
+    <!-- Manga Larga Izquierda (Inicia igual que la corta pero baja) -->
+    <path
+        android:fillColor="#C6FF00"
+        android:pathData="M20,20 L15,45 L15,75 L25,75 L25,20 Z" />
+
+    <!-- Manga Larga Derecha (Inicia igual que la corta pero baja) -->
+    <path
+        android:fillColor="#C6FF00"
+        android:pathData="M80,20 L85,45 L85,75 L75,75 L75,20 Z" />
+
+    <!-- Cuello (Detalle oscuro) -->
+    <path
+        android:fillColor="#212121"
+        android:pathData="M40,10 Q50,20 60,10 L65,10 Q50,25 35,10 Z" />
+
+    <!-- Puños (Detalle oscuro para terminar la manga) -->
+    <path
+        android:fillColor="#212121"
+        android:pathData="M15,70 L25,70 L25,75 L15,75 Z M75,70 L85,70 L85,75 L75,75 Z" />
+
+    <!-- Detalles laterales (Sombra sutil) -->
+    <path
+        android:fillColor="#AFB42B"
+        android:pathData="M25,50 L28,50 L28,90 L25,90 Z M72,50 L75,50 L75,90 L72,90 Z" />
+
+</vector>
